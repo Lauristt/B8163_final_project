@@ -1,4 +1,4 @@
-"""Portable access checks; the research pipeline is not implemented yet."""
+"""Portable data-access checks and the modular lecture DCF entry point."""
 
 import argparse
 import csv
@@ -8,6 +8,7 @@ import io
 import json
 import os
 from pathlib import Path
+import sys
 import time
 import tomllib
 
@@ -263,19 +264,26 @@ def aggregate_status(results):
 
 
 def main(argv=None):
-    """Run only explicitly requested access checks; never a backtest.
+    """Run access checks or the DCF subcommand; no backtest is implemented.
 
     >>> main([])
     Setup ready. Choose --check-wrds, --check-sec or --check-dictionary.
     Research implementation is pending; tone engine: dictionary only.
+    DCF baseline: python project.py dcf --demo
     0
     """
-    parser = argparse.ArgumentParser(description=__doc__)
+    arguments = list(sys.argv[1:] if argv is None else argv)
+    if arguments[:1] == ['dcf']:
+        from dcf.cli import main as dcf_main
+        return dcf_main(arguments[1:])
+    parser = argparse.ArgumentParser(
+        description=__doc__,
+        epilog='DCF commands: python project.py dcf --help')
     parser.add_argument('--check-wrds', action='store_true')
     parser.add_argument('--check-sec', action='store_true')
     parser.add_argument('--check-dictionary', action='store_true')
     parser.add_argument('--download-dictionary', action='store_true')
-    args = parser.parse_args(argv)
+    args = parser.parse_args(arguments)
     load_dotenv(ROOT / '.env', override=False)
     checks = {}
     actions = [
@@ -298,6 +306,7 @@ def main(argv=None):
               'or --check-dictionary.')
         print('Research implementation is pending; '
               'tone engine: dictionary only.')
+        print('DCF baseline: python project.py dcf --demo')
         return 0
     report = {'checked_at_utc': datetime.now(timezone.utc).isoformat(),
               'scope': 'small access probes, not sample coverage validation',

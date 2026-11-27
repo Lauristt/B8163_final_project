@@ -1,7 +1,7 @@
 [project]
 name = "B8163 Group 2"
 proposal = "official_guidance/Final Project Proposal - Group 2.docx"
-stage = "data_access_preflight"
+stage = "modular_lecture_dcf_baseline"
 universe = "historical_sp500"
 filing_forms = ["10-K", "10-Q"]
 
@@ -14,8 +14,11 @@ dictionary_source = "https://sraf.nd.edu/loughranmcdonald-master-dictionary/"
 dictionary_download = "https://drive.google.com/uc?export=download&id=1iq2RUf8qGFEAk1g8wQntP3habOnR3fXF"
 
 [dcf]
-cash_earnings_adjustment = true
-tone_adjusts_revenue_growth = true
+baseline_implemented = true
+baseline_source = "dcf_example/DCF-lecture-10.ipynb"
+planned_cash_earnings_adjustment = true
+planned_tone_adjusts_revenue_growth = true
+research_extensions_implemented = false
 
 [decisions_pending]
 sample_dates = true

@@ -1,6 +1,6 @@
 # Engineering specification
 
-Updated 2026-11-27. Current stage: repository setup and data-access validation.
+Updated 2026-11-27. Current stage: verified data access and modular lecture DCF.
 
 ## Authority and scope
 
@@ -38,7 +38,10 @@ weights, FinBERT scores or inherited FinBERT thresholds in the active setup.
 8. Evaluate incremental contribution against the unadjusted DCF and suitable
    controls, using only information available at the decision timestamp.
 
-These stages are planned, not implemented by the setup task.
+The historical research stages above remain planned. The lecture 10 baseline
+is now implemented separately in `dcf/`, with controlled notebook-equivalence
+tests and verified sequential/parallel agreement. See
+[DCF baseline](DCF_BASELINE.md) for its scope and limitations.
 
 ## Data contracts
 
@@ -80,20 +83,23 @@ from environment variables or the ignored `.env` file.
   not a complete reconstruction of past editions.
 - Exact accrual and cash-earnings formulas, plus quarter/YTD and annualization
   conventions. Do not assume that a missing input is zero.
-- The course baseline DCF implementation and its growth sensitivity range,
-  then the bounded mapping from tone changes to growth.
+- The bounded mapping from dictionary tone changes to revenue growth.
+  The course DCF and both lecture sensitivity grids are now available; slide
+  60's growth bounds are +/-25 percentage points in code.
 - Decision/execution timing, holding period, costs and comparison portfolios.
 
-The supplied lecture 20 notebook merges previously computed model outputs.
-The underlying quantitative DCF and text-extraction lecture code, if available,
-would help preserve the course baseline for the next implementation stage.
+The newly supplied lecture 10 notebook resolves the earlier missing DCF
+baseline. No further DCF notebook is needed to begin extending this model.
+Earlier course text-extraction code would still be useful if available.
 
 ## Validation boundary
 
 Access checks are small probes. Success does not prove complete coverage across
 the future sample, reliable MD&A extraction, historical data availability, or
-absence of look-ahead bias. No universe, DCF valuation, tone signal, trade or
-strategy return has been computed in this stage.
+absence of look-ahead bias. Baseline DCF examples have now been computed for
+synthetic firms and current NVDA/MSFT snapshots. No research universe,
+dictionary-tone signal, accrual-adjusted DCF, trade or strategy return has been
+computed.
 
 References: [WRDS Python SDK](https://github.com/wharton/wrds),
 [official dictionary](https://sraf.nd.edu/loughranmcdonald-master-dictionary/),

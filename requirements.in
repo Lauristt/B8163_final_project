@@ -2,3 +2,7 @@
 wrds==3.5.0
 python-dotenv==1.2.4
 requests==2.34.2
+numpy==2.4.6
+pandas==2.2.3
+yfinance==1.8.0
+matplotlib==3.11.2

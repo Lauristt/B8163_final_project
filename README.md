@@ -1,6 +1,7 @@
 # B8163 Group 2 project
 
-This repository is at the setup and data-access stage. The active design is
+This repository has verified data access and a modular lecture DCF baseline.
+The full research strategy remains to be implemented. The active design is
 [Final Project Proposal - Group 2](official_guidance/Final%20Project%20Proposal%20-%20Group%202.docx),
 subject to the official course guidance. Tone will use the **Loughran-McDonald
 dictionary only**. There is no BERT dependency, model download or inference.
@@ -27,6 +28,50 @@ On Windows, use `py -3.11 -m venv .venv`, activate with
 `.venv\Scripts\Activate.ps1`, and copy `.env.example` to `.env`.
 No checked-in source requires a particular username or local directory.
 Relative configured paths resolve from the location of `project.py`.
+
+## Run the DCF baseline
+
+The supplied lecture 10 notebook now has a reusable implementation in `dcf/`.
+Run an offline, explicitly synthetic example without credentials:
+
+```sh
+python project.py dcf --demo --workers 2 --verify-concurrency --plot
+```
+
+To calculate current Yahoo examples for two companies:
+
+```sh
+python project.py dcf --tickers NVDA MSFT --workers 2 --verify-concurrency --plot
+```
+
+Each run gets a unique directory under `outputs/dcf/` containing the normalized
+inputs, package versions, assumptions, results, five-year forecasts, sensitivity
+grids, summary CSV, and optional PNG/SVG heatmaps. All remain local and ignored.
+Replay a saved run's inputs without downloading again:
+
+```sh
+python project.py dcf --from-json "outputs/dcf/RUN_ID/inputs.json" --workers 2
+```
+
+Replace `RUN_ID` with the actual directory name. Pass the original model flags
+again if that run used non-default assumptions; those are recorded in its
+`results.json`. An explicit `--output-dir` must name a new directory.
+
+`--workers` controls process-isolated company calculations. Downloads remain
+serial, the benchmark is fetched once per acquisition batch, and only the
+parent process writes outputs. `--verify-concurrency` checks exact agreement
+with sequential calculations using the same frozen inputs; it requires at
+least two companies and two workers. Small jobs may run faster sequentially.
+
+`--capex-policy historical` uses each company's mean CAPEX/revenue ratio.
+`--capex-policy lecture_nvda` explicitly enables the notebook's NVIDIA buildout
+assumptions and requires NVDA. `--grid lecture_scaled` reproduces the notebook
+grid; `--grid lecture_solution` follows the code on slide 60. Run
+`python project.py dcf --help` for overrides and CAPM dates.
+
+These are current snapshot valuations, not historical filing-date valuations.
+See [DCF sufficiency and validation](docs/DCF_BASELINE.md) for the preserved
+formulas, intentional corrections, remaining research work and test evidence.
 
 ## Personal credentials
 
@@ -74,8 +119,8 @@ Checks return a nonzero exit status on failure and save a local summary to
 `outputs/data_access_report.json`. A successful check establishes access,
 not complete research-sample coverage or point-in-time correctness.
 
-`python project.py` without flags reports the current setup stage; it does not
-run the planned research. Strategy implementation awaits the next instruction.
+`python project.py` without flags lists the available entry points. The full
+research strategy has not been implemented.
 
 ## Repository contents
 
@@ -83,6 +128,9 @@ run the planned research. Strategy implementation awaits the next instruction.
 - `proposal_subject_to_edit/`: historical, superseded FinBERT design.
 - `config/project.toml`: active method and pending decisions; no credentials.
 - `project.py`: portable access-check entry point.
+- `dcf/`: financial-input normalization, forecasts, WACC, valuation, sensitivity,
+  process isolation, output and plotting modules.
+- `dcf_example/`: original, unchanged lecture 10 notebook and slides.
 - `docs/ENGINEERING.md`: engineering scope and data contracts.
 - `data/`, `outputs/`, `.venv/`, `.env`: local only, ignored by Git.
 
@@ -94,8 +142,8 @@ and configuration; collaborators retrieve inputs with their own access.
 
 ```sh
 python -m pip install -r requirements-dev.txt
-python -m doctest project.py
-python -m flake8 project.py
+python -m pytest tests --doctest-modules dcf project.py -q
+python -m flake8 project.py dcf tests
 ```
 
 `requirements.in` lists direct runtime dependencies. `requirements.txt` locks

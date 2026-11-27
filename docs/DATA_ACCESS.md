@@ -44,4 +44,6 @@ python project.py --check-wrds --check-sec --check-dictionary
 The detailed, timestamped local report is
 `outputs/data_access_report.json`, ignored by Git. This snapshot establishes
 access to the required data categories, not complete sample coverage or
-point-in-time correctness. No DCF, tone signal or backtest has been run.
+point-in-time correctness. At this initial access-check stage no DCF, tone
+signal or backtest had been run. Subsequent lecture-baseline DCF validation
+is recorded in [DCF_BASELINE.md](DCF_BASELINE.md).
