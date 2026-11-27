@@ -1,0 +1,39 @@
+# Personal configuration and credentials
+.env
+.env.*
+!.env.example
+.pgpass
+pgpass.conf
+.netrc
+*.pem
+*.key
+
+# Environments and Python output
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Downloaded/licensed inputs, local reports, caches and model weights
+data/
+outputs/
+tmp/
+.cache/
+models/
+*.parquet
+*.feather
+*.pkl
+*.pickle
+*.pt
+*.pth
+*.bin
+*.safetensors
+
+# Operating system and Office temporary files
+.DS_Store
+~$*
+*.log

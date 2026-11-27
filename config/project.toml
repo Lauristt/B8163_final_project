@@ -1,0 +1,26 @@
+[project]
+name = "B8163 Group 2"
+proposal = "official_guidance/Final Project Proposal - Group 2.docx"
+stage = "data_access_preflight"
+universe = "historical_sp500"
+filing_forms = ["10-K", "10-Q"]
+
+[tone]
+engine = "loughran_mcdonald_dictionary"
+text_scope = "new_mda_sentences_relative_to_previous_reporting_period"
+dictionary_version = "1993-2025"
+dictionary_sha256 = "e2d1328682bab7d2187684fb9f5420bb730401c9eefc00daf835edd203f4859d"
+dictionary_source = "https://sraf.nd.edu/loughranmcdonald-master-dictionary/"
+dictionary_download = "https://drive.google.com/uc?export=download&id=1iq2RUf8qGFEAk1g8wQntP3habOnR3fXF"
+
+[dcf]
+cash_earnings_adjustment = true
+tone_adjusts_revenue_growth = true
+
+[decisions_pending]
+sample_dates = true
+historical_sp500_sampling_rule = true
+sentence_comparison_and_tone_formula = true
+accruals_formula = true
+tone_to_growth_mapping = true
+investment_and_evaluation_rules = true
