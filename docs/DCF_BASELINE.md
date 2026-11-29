@@ -3,7 +3,8 @@
 The supplied lecture 10 notebook is sufficient to implement the course's
 complete baseline DCF for a nonfinancial company. The repository now implements
 that baseline as reusable modules and verifies concurrent calculations. It is
-not yet the accrual-adjusted, dictionary-tone-driven historical research model.
+separate from the historical cash/accrual and dictionary-tone model now
+implemented in `research/`; see [research methods](RESEARCH_METHODS.md).
 
 ## Source and preserved calculations
 
@@ -138,7 +139,12 @@ the original input snapshot was not supplied, and current Yahoo values change.
 The controlled notebook-equivalence test checks the refactor against identical
 inputs instead.
 
-## What is still needed for the proposed project
+## Boundary between the lecture baseline and the research layer
+
+The research layer now implements the following areas separately. This list
+describes what the lecture baseline alone does not supply; it is not the
+current project to-do list. Coverage limitations remain documented in the
+research methods and each run's audit reports.
 
 1. Study dates and historical S&P 500 sample/membership rules.
 2. Financial, share-count, price and risk-input observations known at each
@@ -161,7 +167,7 @@ inputs instead.
    and tax-provision forecast; those choices need an explicit research policy.
 
 The baseline code and course sensitivity ranges are now available. No further
-DCF notebook is needed to start the proposed extensions.
+DCF notebook is needed; the historical extensions live in `research/`.
 
 Implementation references:
 [Python 3.11 process pools](https://docs.python.org/3.11/library/concurrent.futures.html#processpoolexecutor),

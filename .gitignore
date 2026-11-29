@@ -37,3 +37,6 @@ models/
 .DS_Store
 ~$*
 *.log
+
+# Generated portfolio analytics (licensed local data)
+analytics/results/

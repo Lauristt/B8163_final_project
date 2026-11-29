@@ -1,17 +1,31 @@
 # B8163 Group 2 project
 
-This repository has verified data access and a modular lecture DCF baseline.
-The full research strategy remains to be implemented. The active design is
+This repository implements a modular lecture DCF and a historical,
+dictionary-only research pipeline. The active design is
 [Final Project Proposal - Group 2](official_guidance/Final%20Project%20Proposal%20-%20Group%202.docx),
 subject to the official course guidance. Tone will use the **Loughran-McDonald
 dictionary only**. There is no BERT dependency, model download or inference.
 
-The proposal studies S&P 500 filings, compares new MD&A sentences in 10-Ks and
-10-Qs with the previous reporting period, and extends DCF using cash earnings
-and tone-dependent revenue growth. The older FinBERT draft is superseded.
-See [the engineering specification](docs/ENGINEERING.md) for the active scope
-and unresolved research choices.
+The active portfolio uses **independent dictionary tone and cash-DCF signals**:
+long when both exceed positive thresholds; short when both fall below negative
+thresholds. The configurable capital allocation is currently **75% long / 25%
+short**, equal weighted within each side, with **no tone adjustment to growth**.
+See [portfolio rules, settings, commands and results](docs/JOINT_SIGNAL_PORTFOLIO.md).
+The older FinBERT draft is superseded. The earlier four-variant experiment
+(including tone-dependent growth) remains documented in the
+[archived research methods](docs/RESEARCH_METHODS.md).
 See [verified access results](docs/DATA_ACCESS.md) for the setup checks.
+The [implementation history](docs/IMPLEMENTATION_STATUS.md) preserves the
+earlier SEC runs. The [WRDS rebuild](docs/WRDS_REBUILD.md) documents the current
+point-in-time financial bridge, accounting reconciliation and short-selling
+research recommendation.
+
+## Portfolio analytics
+
+See [analytics](analytics/README.md) for standalone long/short comparisons,
+holding-period DataFrames, monthly loss rankings, drawdowns and historical
+GICS sector concentration. Run `python -m analytics.build` after saving the
+joint portfolio; open `analytics/results/joint-75-25/index.html` locally.
 
 ## Install
 
@@ -73,6 +87,56 @@ These are current snapshot valuations, not historical filing-date valuations.
 See [DCF sufficiency and validation](docs/DCF_BASELINE.md) for the preserved
 formulas, intentional corrections, remaining research work and test evidence.
 
+## Run the historical research pipeline
+
+```sh
+python project.py research run --scope pilot --financial-source sec --workers 2 --verify-concurrency --plot
+```
+
+This retrieves a fixed, sector-stratified 50-company historical cohort,
+prepares original filing comparisons, calculates four matched DCF variants
+and produces monthly portfolio backtests and PNG/SVG figures for 2021–2025.
+This SEC-only pilot retains the original source comparison. The current full
+run defaults to finalized Compustat Snapshot data with dated SEC fallbacks.
+WRDS preparation caches each financial snapshot and MD&A section; eight isolated
+text workers stay below the aggregate SEC request limit. Valuation workers
+verify equality with sequential execution when requested.
+All data and results remain local. Each company/date exclusion is recorded.
+
+The main dictionary is a checksum-verified LM snapshot published in a June
+2020 package artifact. Only its CSV is used; the package's tokenizer is not
+used or installed. The official 2025 dictionary remains a separate local
+comparison input. There are no BERT dependencies or weights.
+
+Use `--scope full` for the historical S&P 500 universe at each formation date.
+Stages can be resumed independently:
+
+```sh
+python project.py research market --scope full
+python project.py research financials --scope full
+python project.py research prepare --scope full
+python project.py research backtest --scope full --workers 2 --verify-concurrency --plot
+```
+
+Pass `--offline` after acquisition to rerun from the checksum-checked cache.
+Each run writes a new `outputs/research/` directory with inputs, valuations,
+coverage, orders, trades, daily returns, summary metrics and figures.
+The WRDS adapter requires point-in-time annual/quarterly subscriptions and
+explicit accounting reconciliation. Missing or ambiguous inputs are excluded.
+Use `--financial-source sec` to reproduce the earlier SEC-only source design.
+Inspect coverage before interpreting
+portfolio performance. The pilot is a pipeline check, not a representative
+estimate of performance across the S&P 500.
+
+Verify an existing run using only its frozen artifacts:
+
+```sh
+python project.py research replay --from-run outputs/research/RUN_ID --workers 2 --verify-concurrency
+```
+
+This checks valuations and portfolio selections exactly and daily accounting
+to a relative/absolute tolerance of `1e-12`, without network requests.
+
 ## Personal credentials
 
 Each collaborator needs their own WRDS account and dataset entitlements.
@@ -109,8 +173,8 @@ The dictionary is fetched from the CSV linked by its
 and checked against the pinned SHA-256 in `config/project.toml` before saving.
 If downloading manually, place the same CSV at `LM_DICTIONARY_PATH`, or use
 the default `data/external/Loughran-McDonald_MasterDictionary_1993-2025.csv`.
-The current dictionary's availability does not establish historical
-point-in-time dictionary availability; that choice remains to be documented.
+This access-check command checks the 2025 dictionary. Historical research
+separately retrieves the pinned pre-2021 dictionary described above.
 
 WRDS checks use bounded, read-only sample queries. SEC checks read one issuer's
 metadata, XBRL facts, and original 10-K and 10-Q documents. The sample issuer and
@@ -119,17 +183,18 @@ Checks return a nonzero exit status on failure and save a local summary to
 `outputs/data_access_report.json`. A successful check establishes access,
 not complete research-sample coverage or point-in-time correctness.
 
-`python project.py` without flags lists the available entry points. The full
-research strategy has not been implemented.
+`python project.py` without flags lists the available entry points.
 
 ## Repository contents
 
 - `official_guidance/`: supplied course materials and the active group proposal.
 - `proposal_subject_to_edit/`: historical, superseded FinBERT design.
-- `config/project.toml`: active method and pending decisions; no credentials.
+- `config/project.toml`: frozen research method and dictionary hashes.
 - `project.py`: portable access-check entry point.
 - `dcf/`: financial-input normalization, forecasts, WACC, valuation, sensitivity,
   process isolation, output and plotting modules.
+- `research/`: dated market data, SEC acquisition, sentence comparisons,
+  historical financial inputs, DCF extensions, backtests and figures.
 - `dcf_example/`: original, unchanged lecture 10 notebook and slides.
 - `docs/ENGINEERING.md`: engineering scope and data contracts.
 - `data/`, `outputs/`, `.venv/`, `.env`: local only, ignored by Git.
@@ -143,7 +208,7 @@ and configuration; collaborators retrieve inputs with their own access.
 ```sh
 python -m pip install -r requirements-dev.txt
 python -m pytest tests --doctest-modules dcf project.py -q
-python -m flake8 project.py dcf tests
+python -m flake8 project.py dcf research tests
 ```
 
 `requirements.in` lists direct runtime dependencies. `requirements.txt` locks

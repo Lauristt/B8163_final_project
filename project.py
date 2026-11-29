@@ -264,11 +264,11 @@ def aggregate_status(results):
 
 
 def main(argv=None):
-    """Run access checks or the DCF subcommand; no backtest is implemented.
+    """Run access checks, lecture DCF or the historical research pipeline.
 
     >>> main([])
     Setup ready. Choose --check-wrds, --check-sec or --check-dictionary.
-    Research implementation is pending; tone engine: dictionary only.
+    Research: python project.py research run --scope pilot --plot
     DCF baseline: python project.py dcf --demo
     0
     """
@@ -276,9 +276,12 @@ def main(argv=None):
     if arguments[:1] == ['dcf']:
         from dcf.cli import main as dcf_main
         return dcf_main(arguments[1:])
+    if arguments[:1] == ['research']:
+        from research.cli import main as research_main
+        return research_main(arguments[1:])
     parser = argparse.ArgumentParser(
         description=__doc__,
-        epilog='DCF commands: python project.py dcf --help')
+        epilog='Commands: python project.py dcf --help or research --help')
     parser.add_argument('--check-wrds', action='store_true')
     parser.add_argument('--check-sec', action='store_true')
     parser.add_argument('--check-dictionary', action='store_true')
@@ -304,8 +307,7 @@ def main(argv=None):
     if not checks:
         print('Setup ready. Choose --check-wrds, --check-sec '
               'or --check-dictionary.')
-        print('Research implementation is pending; '
-              'tone engine: dictionary only.')
+        print('Research: python project.py research run --scope pilot --plot')
         print('DCF baseline: python project.py dcf --demo')
         return 0
     report = {'checked_at_utc': datetime.now(timezone.utc).isoformat(),

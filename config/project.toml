@@ -1,7 +1,7 @@
 [project]
 name = "B8163 Group 2"
 proposal = "official_guidance/Final Project Proposal - Group 2.docx"
-stage = "modular_lecture_dcf_baseline"
+stage = "historical_research_pipeline"
 universe = "historical_sp500"
 filing_forms = ["10-K", "10-Q"]
 
@@ -13,17 +13,89 @@ dictionary_sha256 = "e2d1328682bab7d2187684fb9f5420bb730401c9eefc00daf835edd203f
 dictionary_source = "https://sraf.nd.edu/loughranmcdonald-master-dictionary/"
 dictionary_download = "https://drive.google.com/uc?export=download&id=1iq2RUf8qGFEAk1g8wQntP3habOnR3fXF"
 
+[historical_dictionary]
+version = "LM_snapshot_pysentiment2_0.1.1_published_2020-06-02"
+filename = "LM_pysentiment2_0.1.1_20200602.csv"
+sha256 = "8fc9dbfc2e66e0c1a99e8f03fb30f5e255f7bd401d33b63facd2c85a2d061729"
+archive_url = "https://files.pythonhosted.org/packages/d1/7c/596f3028260310d6206b7b88fe7d37fdb367913bfac9195912b27ab3cadb/pysentiment2-0.1.1-py3-none-any.whl"
+archive_sha256 = "d0ff7a0b702654baeff6a6bec231e56ba4c4c9bc9ad4730856e8ca69335450c7"
+archive_member = "pysentiment2/static/LM.csv"
+uploaded_at = "2020-06-02T11:20:28.314824Z"
+publication_evidence = "https://pypi.org/pypi/pysentiment2/0.1.1/json"
+
 [dcf]
 baseline_implemented = true
 baseline_source = "dcf_example/DCF-lecture-10.ipynb"
 planned_cash_earnings_adjustment = true
 planned_tone_adjusts_revenue_growth = true
-research_extensions_implemented = false
+research_extensions_implemented = true
 
 [decisions_pending]
-sample_dates = true
-historical_sp500_sampling_rule = true
-sentence_comparison_and_tone_formula = true
-accruals_formula = true
-tone_to_growth_mapping = true
-investment_and_evaluation_rules = true
+sample_dates = false
+historical_sp500_sampling_rule = false
+sentence_comparison_and_tone_formula = false
+accruals_formula = false
+tone_to_growth_mapping = false
+investment_and_evaluation_rules = false
+
+# Approved research specification. No parameters are fitted to returns.
+[research]
+specification_version = "1.0"
+financial_source = "wrds"
+start = "2021-01-01"
+end = "2025-12-31"
+warmup_start = "2016-01-01"
+development_end = "2023-12-31"
+holdout_start = "2024-01-01"
+pilot_size = 50
+random_seed = 42
+excluded_sectors = ["40", "60"]
+membership_rule = "historical_at_formation"
+pilot_membership_rule = "fixed_start_cohort"
+filing_comparison = "same_fiscal_period_prior_year"
+minimum_new_words = 100
+minimum_new_sentences = 5
+sentence_matching = "normalized_exact"
+tone_denominator = "all_new_sentence_words"
+tone_change = "new_tone_minus_prior_comparable_new_tone"
+dictionary_policy = "verified_pre_2021_else_explicit_retrospective"
+tone_growth_multiplier = 5.0
+tone_growth_cap = 0.025
+forecast_years = 5
+history_years = 3
+growth_min = -0.05
+growth_max = 0.20
+terminal_growth = 0.025
+tax_rate = 0.21
+equity_risk_premium = 0.05
+beta_months = 60
+minimum_beta_months = 36
+cash_margin = "median_three_annual_fcff_to_revenue"
+accruals = "net_income_minus_cfo_over_average_assets"
+filing_lag_sessions = 2
+rebalance = "monthly"
+execution = "next_session_close"
+holdings = 10
+minimum_upside = 0.15
+maximum_names_per_sector = 3
+cost_bps = 10.0
+stress_cost_bps = 25.0
+variants = ["baseline", "cash", "tone", "combined"]
+market_data = "crsp_ciz"
+other_claims_policy = "deduct_disclosed_carrying_values"
+working_capital_adapter = "change_in_operating_current_assets_minus_liabilities"
+cash_bridge = "cash_and_cash_equivalents_only"
+risk_free_yield = "treasury_10y_one_observation_lag"
+beta_benchmark = "SPY_total_returns"
+
+# Active course portfolio: independent signals, no tone-to-growth adjustment.
+# The [research] block above preserves the archived valuation experiment.
+[joint_portfolio]
+long_weight = 0.75
+short_weight = 0.25
+tone_threshold = 0.001
+dcf_threshold = 0.15
+borrow_rate = 0.02
+cost_bps = 10.0
+collateral_rebate_fraction = 0.0
+valuation_variant = "cash"

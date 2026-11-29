@@ -1,3 +1,5 @@
 [flake8]
 exclude = .venv, .git, official_guidance
 max-line-length = 79
+# Formatter-compatible slicing; all other existing checks remain enabled.
+extend-ignore = E203
