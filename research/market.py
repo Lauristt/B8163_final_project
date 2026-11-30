@@ -10,11 +10,21 @@ import wrds
 
 from .config import cache_bytes, data_root, read_cached, write_json
 
-
 IDENTIFIERS = {"gvkey": str, "cik": str, "gsector": str}
 
 
 def load_frame(name):
+    r"""Execute load frame with explicit inputs.
+
+    >>> import tempfile
+    >>> from pathlib import Path
+    >>> from unittest.mock import patch
+    >>> with tempfile.TemporaryDirectory() as folder, \
+    ...      patch(__name__ + '.data_root', return_value=Path(folder)):
+    ...     save_frame('fixture', pd.DataFrame({'gvkey': ['001234']}), 'test')
+    ...     load_frame('fixture').gvkey.tolist()
+    ['001234']
+    """
     path = data_root() / "wrds" / f"{name}.csv.gz"
     return pd.read_csv(
         io.BytesIO(read_cached(path)),
@@ -25,6 +35,17 @@ def load_frame(name):
 
 
 def save_frame(name, frame, source):
+    r"""Execute save frame with explicit inputs.
+
+    >>> import tempfile
+    >>> from pathlib import Path
+    >>> from unittest.mock import patch
+    >>> with tempfile.TemporaryDirectory() as folder, \
+    ...      patch(__name__ + '.data_root', return_value=Path(folder)):
+    ...     save_frame('fixture', pd.DataFrame({'gvkey': ['001234']}), 'test')
+    ...     load_frame('fixture').gvkey.tolist()
+    ['001234']
+    """
     content = frame.to_csv(index=False).encode()
     import gzip
 
@@ -36,11 +57,21 @@ def save_frame(name, frame, source):
 
 
 def connection():
+    r"""Execute connection with explicit inputs.
+
+    >>> from unittest.mock import patch
+    >>> with patch.dict(os.environ, {'WRDS_USERNAME': ''}):
+    ...     connection()
+    Traceback (most recent call last):
+    ...
+    ValueError: Set your own WRDS_USERNAME in the private .env
+    """
     username = os.environ.get("WRDS_USERNAME")
     if not username:
         raise ValueError("Set your own WRDS_USERNAME in the private .env")
     return wrds.Connection(
         wrds_username=username,
+        wrds_password=os.getenv("WRDS_PASSWORD") or None,
         wrds_connect_args={
             "sslmode": "require",
             "connect_timeout": 60,
@@ -51,6 +82,17 @@ def connection():
 
 
 def download_catalog(spec, refresh=False):
+    r"""Execute download catalog with explicit inputs.
+
+    >>> from unittest.mock import patch
+    >>> with patch(__name__ + '.connection',
+    ...            side_effect=ValueError('no account')), \
+    ...      patch('pathlib.Path.exists', return_value=False):
+    ...     download_catalog({})
+    Traceback (most recent call last):
+    ...
+    ValueError: no account
+    """
     queries = {
         "membership": """SELECT permno, mbrstartdt AS start, mbrenddt AS ending
             FROM crsp_m_indexes.dsp500list_v2
@@ -110,6 +152,12 @@ def download_catalog(spec, refresh=False):
 
 
 def active(frame, date, start, end):
+    r"""Execute active with explicit inputs.
+
+    >>> frame = pd.DataFrame({'start': ['2020-01-01'], 'end': [None]})
+    >>> len(active(frame, '2021-01-01', 'start', 'end'))
+    1
+    """
     return frame[
         (frame[start].fillna("1900-01-01") <= date)
         & (frame[end].fillna("2099-12-31") >= date)
@@ -117,16 +165,24 @@ def active(frame, date, start, end):
 
 
 def historical_ciks(links, date):
-    """Prefer dated CCM evidence; never backdate a newer SEC entity."""
+    r"""Prefer dated CCM evidence; never backdate a newer SEC entity.
+
+    >>> historical_ciks(pd.DataFrame(), '2021-01-01')
+    Traceback (most recent call last):
+    ...
+    KeyError: 'link_start_date'
+    """
     rows = active(links, date, "link_start_date", "link_end_date").copy()
     rows = rows[rows.sec_start_date.le(date)].copy()
     rows["source"] = rows.source.str.strip()
-    rows["priority"] = rows.source.map({
-        "CRSP/Compustat Merged": 0,
-        "Compustat Security": 1,
-        "Compustat Company": 2,
-        "Capital IQ": 3,
-    })
+    rows["priority"] = rows.source.map(
+        {
+            "CRSP/Compustat Merged": 0,
+            "Compustat Security": 1,
+            "Compustat Company": 2,
+            "Capital IQ": 3,
+        }
+    )
     rows = rows.dropna(subset=["priority"])
     best = rows.groupby("gvkey").priority.transform("min")
     rows = rows[rows.priority.eq(best)].drop_duplicates(["gvkey", "cik"])
@@ -141,10 +197,17 @@ def historical_ciks(links, date):
 
 
 def universe_at(frames, date, excluded_sectors, cohort=None):
-    """One unambiguous common share/issuer and historical GICS at date."""
+    r"""One unambiguous common share/issuer and historical GICS at date.
+
+    >>> universe_at({}, '2021-01-01', [])
+    Traceback (most recent call last):
+    ...
+    KeyError: 'membership'
+    """
     members = (
         active(frames["membership"], date, "start", "ending")
-        if cohort is None else pd.DataFrame({"permno": cohort})
+        if cohort is None
+        else pd.DataFrame({"permno": cohort})
     )
     links = active(frames["links"], date, "linkdt", "linkenddt")
     names = active(frames["names"], date, "namedt", "nameendt")
@@ -177,7 +240,11 @@ def universe_at(frames, date, excluded_sectors, cohort=None):
 
 
 def sample_pilot(frame, size, seed):
-    """Proportional sector allocation, largest remainders, fixed RNG/order."""
+    r"""Proportional sector allocation, largest remainders, fixed RNG/order.
+
+    >>> sample_pilot(pd.DataFrame({'permno': [2, 1]}), 5, 42).permno.tolist()
+    [1, 2]
+    """
     if len(frame) <= size:
         return frame.sort_values("permno").reset_index(drop=True)
     counts = frame.groupby("gsector", sort=True).size()
@@ -200,6 +267,16 @@ def sample_pilot(frame, size, seed):
 
 
 def prepare_market(spec, scope="pilot", refresh=False):
+    r"""Execute prepare market with explicit inputs.
+
+    >>> from unittest.mock import patch
+    >>> with patch(__name__ + '.download_catalog',
+    ...            side_effect=ValueError('offline')):
+    ...     prepare_market({})
+    Traceback (most recent call last):
+    ...
+    ValueError: offline
+    """
     frames = download_catalog(spec, refresh)
     dates = sorted(
         pd.to_datetime(frames["index"].date).dt.strftime("%Y-%m-%d")
@@ -214,11 +291,17 @@ def prepare_market(spec, scope="pilot", refresh=False):
             spec["pilot_size"],
             spec["random_seed"],
         )
-        selected = pd.concat([
-            universe_at(
-                frames, date, spec["excluded_sectors"], initial.permno.tolist()
-            ) for date in formations
-        ]).drop_duplicates(["permno", "gvkey", "cik"])
+        selected = pd.concat(
+            [
+                universe_at(
+                    frames,
+                    date,
+                    spec["excluded_sectors"],
+                    initial.permno.tolist(),
+                )
+                for date in formations
+            ]
+        ).drop_duplicates(["permno", "gvkey", "cik"])
     else:
         selected = pd.concat(
             [

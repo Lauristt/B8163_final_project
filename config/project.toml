@@ -25,7 +25,7 @@ publication_evidence = "https://pypi.org/pypi/pysentiment2/0.1.1/json"
 
 [dcf]
 baseline_implemented = true
-baseline_source = "dcf_example/DCF-lecture-10.ipynb"
+baseline_source = "official_guidance/dcf_example/DCF-lecture-10.ipynb"
 planned_cash_earnings_adjustment = true
 planned_tone_adjusts_revenue_growth = true
 research_extensions_implemented = true
@@ -99,3 +99,8 @@ borrow_rate = 0.02
 cost_bps = 10.0
 collateral_rebate_fraction = 0.0
 valuation_variant = "cash"
+
+[workflow]
+source_run = "outputs/research/full-wrds"
+# Optional colleague-generated price contract; empty uses archived cash DCF.
+dcf_prices = ""

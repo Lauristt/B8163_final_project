@@ -40,3 +40,6 @@ models/
 
 # Generated portfolio analytics (licensed local data)
 analytics/results/
+
+# Superseded local proposal drafts
+proposal_subject_to_edit/

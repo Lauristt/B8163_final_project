@@ -6,6 +6,15 @@ import multiprocessing
 
 
 def validate(spec):
+    r"""Execute validate with explicit inputs.
+
+    >>> from research.config import settings
+    >>> validate(settings()['joint_portfolio'])
+    >>> validate(dict(settings()['joint_portfolio'], long_weight=2))
+    Traceback (most recent call last):
+    ...
+    ValueError: Long and short capital weights must sum to 1
+    """
     for name in (
         "long_weight",
         "short_weight",
@@ -29,6 +38,13 @@ def validate(spec):
 
 
 def select_month(task):
+    r"""Execute select month with explicit inputs.
+
+    >>> from research.config import settings
+    >>> task = ('2021-01-29', [], settings()['joint_portfolio'])
+    >>> select_month(task)['weights']
+    {}
+    """
     decision, candidates, spec = task
     validate(spec)
     rows, longs, shorts = [], [], []
@@ -80,6 +96,15 @@ def select_month(task):
 
 
 def construct(tasks, workers=1, verify=False):
+    r"""Execute construct with explicit inputs.
+
+    >>> construct([], workers=1)
+    []
+    >>> construct([], workers=0)
+    Traceback (most recent call last):
+    ...
+    ValueError: workers must be positive
+    """
     if workers < 1:
         raise ValueError("workers must be positive")
     if workers == 1:

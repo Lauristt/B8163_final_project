@@ -11,7 +11,6 @@ from bs4 import BeautifulSoup, XMLParsedAsHTMLWarning
 
 from .config import digest
 
-
 WORDS = re.compile(r"[A-Za-z]+")
 MDA_TITLE = (
     r"Management[’\x27s ]{0,4}\s*(?:Financial\s+)?Discussion"
@@ -26,22 +25,43 @@ HEADING_END = r"(?:[ \t]*\([^()\n]{1,120}\))?\s*[.\-:–—]?\s*$"
 
 
 def heading_table(table):
-    """Item numbers in small layout tables are not numerical data."""
+    r"""Item numbers in small layout tables are not numerical data.
+
+    >>> heading_table(BeautifulSoup(
+    ...     '<table>Item 7. Management Discussion</table>', 'lxml').table)
+    True
+    """
     text = normalize(table.get_text("", strip=False))
     compact = re.sub(r"\s+", "", text)
-    return len(text) < 700 and bool(
-        re.match(r"(?:part[iv]+)?item(?:7a?|[2348])[.\-:–—]?", compact)
-    ) and any(
-        word in compact
-        for word in ("management", "quantitative", "financial", "controls")
+    return (
+        len(text) < 700
+        and bool(
+            re.match(r"(?:part[iv]+)?item(?:7a?|[2348])[.\-:–—]?", compact)
+        )
+        and any(
+            word in compact
+            for word in ("management", "quantitative", "financial", "controls")
+        )
     )
 
 
 def normalize(value):
+    r"""Execute normalize with explicit inputs.
+
+    >>> normalize('  Profit   GROWTH  ')
+    'profit growth'
+    """
     return " ".join(unicodedata.normalize("NFKC", value).casefold().split())
 
 
 def extract_mda(content, form):
+    r"""Execute extract mda with explicit inputs.
+
+    >>> extract_mda(b'<p>No section boundaries.</p>', '10-K')
+    Traceback (most recent call last):
+    ...
+    ValueError: No bounded MD&A section with sufficient narrative
+    """
     with warnings.catch_warnings():
         # EDGAR inline-XBRL is often XHTML; HTML parsing is intentional.
         warnings.simplefilter("ignore", XMLParsedAsHTMLWarning)
@@ -108,9 +128,11 @@ def extract_mda(content, form):
     )
     # Numbered MD&A titles can include a registrant name or units. Reject
     # trailing TOC page numbers without excluding those legitimate variants.
-    starts = [m for m in starts if not re.search(
-        r"\s\d{1,4}\s*$", text[m.end():].split("\n", 1)[0]
-    )]
+    starts = [
+        m
+        for m in starts
+        if not re.search(r"\s\d{1,4}\s*$", text[m.end() :].split("\n", 1)[0])
+    ]
     if form == "10-K":
         end_pattern = (
             r"^\s*Item\s*(?:7\s*A\s*[.\-:–—]?\s*Quantitative"
@@ -125,47 +147,41 @@ def extract_mda(content, form):
             r"^\s*Item\s*(?:3\s*[.\-:–—]?\s*Quantitative"
             r"\s+and\s+Qualitative\s+Disclosures?"
             r"(?:\s+About\s+Market\s+Risks?)?"
-            r"|4\s*[.\-:–—]?\s*Controls\s+and\s+Procedures)"
-            + HEADING_END
+            r"|4\s*[.\-:–—]?\s*Controls\s+and\s+Procedures)" + HEADING_END
         )
     # End headings must be complete lines. A page-break cross-reference such
     # as "Item 8. Financial Statements—Notes ..." is still MD&A narrative.
     ends = list(re.finditer(end_pattern, text, re.I | re.M))
 
-    def bounded(start_matches, end_matches):
-        candidates = []
-        for start in start_matches:
-            following = [e for e in end_matches if e.start() > start.end()]
-            if following:
-                end = following[0].start()
-                section = text[start.end():end].strip()
-                count = len(WORDS.findall(section))
-                if 300 <= count <= 100000:
-                    candidates.append((count, start.end(), end, section))
-        return candidates
-
-    candidates = bounded(starts, ends)
+    candidates = bounded(text, starts, ends)
     mode = "numbered_items"
     if not candidates:
         # Complete, standalone headings only: never an in-prose reference.
-        standalone = list(re.finditer(
-            r"^\s*" + MDA_TITLE + MDA_SUFFIX,
-            text, re.I | re.M,
-        ))
-        finish = list(re.finditer(
-            r"^\s*(?:Quantitative\s+and\s+Qualitative\s+Disclosures"
-            r"\s+About\s+Market\s+Risk|Controls\s+and\s+Procedures"
-            r"|(?:Consolidated\s+)?Financial\s+Statements"
-            r"(?:\s+and\s+Supplementary\s+Data)?"
-            r"|Risk\s+Factors(?:\s+Summary)?|Report\s+of\s+Management"
-            r"|(?:Consolidated\s+)?(?:Statements?\s+of\s+"
-            r"(?:Income|Operations|Comprehensive\s+Income)|Balance\s+Sheets?)"
-            r"|Reports?\s+of\s+Independent\s+Registered\s+Public"
-            r"\s+Accounting\s+Firms?)\s*[.\-]?\s*$",
-            text, re.I | re.M,
-        ))
+        standalone = list(
+            re.finditer(
+                r"^\s*" + MDA_TITLE + MDA_SUFFIX,
+                text,
+                re.I | re.M,
+            )
+        )
+        finish = list(
+            re.finditer(
+                r"^\s*(?:Quantitative\s+and\s+Qualitative\s+Disclosures"
+                r"\s+About\s+Market\s+Risk|Controls\s+and\s+Procedures"
+                r"|(?:Consolidated\s+)?Financial\s+Statements"
+                r"(?:\s+and\s+Supplementary\s+Data)?"
+                r"|Risk\s+Factors(?:\s+Summary)?|Report\s+of\s+Management"
+                r"|(?:Consolidated\s+)?(?:Statements?\s+of\s+"
+                r"(?:Income|Operations|Comprehensive\s+Income)"
+                r"|Balance\s+Sheets?)"
+                r"|Reports?\s+of\s+Independent\s+Registered\s+Public"
+                r"\s+Accounting\s+Firms?)\s*[.\-]?\s*$",
+                text,
+                re.I | re.M,
+            )
+        )
         candidates = bounded(
-            standalone, sorted(ends + finish, key=lambda m: m.start())
+            text, standalone, sorted(ends + finish, key=lambda m: m.start())
         )
         disjoint = {c[2] for c in candidates}
         if len(disjoint) > 1:
@@ -186,7 +202,12 @@ def extract_mda(content, form):
 
 
 def sentences(text):
-    """Fixed rule splitter; spans index the saved normalized MD&A string."""
+    r"""Fixed rule splitter; spans index the saved normalized MD&A string.
+
+    >>> prose = 'Sales rose this year. Costs also rose.'
+    >>> [r['text'] for r in sentences(prose)]
+    ['Sales rose this year.', 'Costs also rose.']
+    """
     protected = re.sub(
         r"\b(?:U\.S|U\.K|Mr|Mrs|Dr|Inc|Corp|Co|Ltd)\.",
         lambda m: m.group().replace(".", "\u2024"),
@@ -211,6 +232,13 @@ def sentences(text):
 
 
 def new_sentences(current, previous):
+    r"""Execute new sentences with explicit inputs.
+
+    >>> rows = sentences('Sales rose this year. Costs also rose.')
+    >>> added, matched = new_sentences(rows, rows[:1])
+    >>> [r['text'] for r in added], len(matched)
+    (['Costs also rose.'], 1)
+    """
     prior = {row["normalized"]: row for row in previous}
     seen = set()
     added, matched = [], []
@@ -232,6 +260,13 @@ def new_sentences(current, previous):
 
 
 def dictionary(content, expected_hash):
+    r"""Execute dictionary with explicit inputs.
+
+    >>> dictionary(b'wrong edition', 'expected')
+    Traceback (most recent call last):
+    ...
+    ValueError: Dictionary checksum does not match pinned version
+    """
     if digest(content) != expected_hash:
         raise ValueError("Dictionary checksum does not match pinned version")
     rows = list(csv.DictReader(io.StringIO(content.decode("utf-8-sig"))))
@@ -244,6 +279,12 @@ def dictionary(content, expected_hash):
 
 
 def tone(rows, lexicon, min_words=100, min_sentences=5):
+    r"""Execute tone with explicit inputs.
+
+    >>> tone([{'text': 'gain gain loss'}],
+    ...      {'Positive': {'GAIN'}, 'Negative': {'LOSS'}}, 1, 1)['tone']
+    0.3333333333333333
+    """
     counts = Counter(
         w.upper() for row in rows for w in WORDS.findall(row["text"])
     )
@@ -262,6 +303,11 @@ def tone(rows, lexicon, min_words=100, min_sentences=5):
 
 
 def comparable(filing, filings):
+    r"""Execute comparable with explicit inputs.
+
+    >>> comparable({'reportDate': '2021-12-31'}, []) is None
+    True
+    """
     target = __import__("datetime").date.fromisoformat(filing["reportDate"])
     candidates = []
     for prior in filings:
@@ -274,3 +320,21 @@ def comparable(filing, filings):
     return (
         min(candidates, key=lambda x: (x[0], x[1]))[2] if candidates else None
     )
+
+
+def bounded(text, start_matches, end_matches):
+    r"""Execute bounded with explicit inputs.
+
+    >>> bounded('No headings', [], [])
+    []
+    """
+    candidates = []
+    for start in start_matches:
+        following = [e for e in end_matches if e.start() > start.end()]
+        if following:
+            end = following[0].start()
+            section = text[start.end() : end].strip()
+            count = len(WORDS.findall(section))
+            if 300 <= count <= 100000:
+                candidates.append((count, start.end(), end, section))
+    return candidates

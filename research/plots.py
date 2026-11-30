@@ -24,6 +24,18 @@ SERIES = {
 
 
 def plot_portfolios(frames, output, spec, scope):
+    r"""Execute plot portfolios with explicit inputs.
+
+    >>> import tempfile
+    >>> from pathlib import Path
+    >>> with tempfile.TemporaryDirectory() as folder:
+    ...     p = Path(folder)
+    ...     try:
+    ...         plot_portfolios({}, p, {}, 'full')
+    ...     except FileNotFoundError:
+    ...         print('Missing frozen inputs')
+    Missing frozen inputs
+    """
     manifest = json.loads((output / "manifest.json").read_text())
     coverage = pd.read_csv(output / "coverage_by_month.csv")
     valued = coverage.get("ok", pd.Series([0]))

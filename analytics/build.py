@@ -17,6 +17,16 @@ from .attribution import concentration, drawdown_episodes, holding_periods
 
 
 def build(source, output):
+    r"""Execute build with explicit inputs.
+
+    >>> import tempfile
+    >>> with tempfile.TemporaryDirectory() as folder:
+    ...     try:
+    ...         build(Path(folder)/'missing', Path(folder)/'out')
+    ...     except FileNotFoundError:
+    ...         print('Source inputs are required')
+    Source inputs are required
+    """
     output.mkdir(parents=True, exist_ok=False)
     tables = output / "tables"
     tables.mkdir()

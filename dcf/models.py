@@ -23,7 +23,7 @@ class PriceHistory:
     dates: tuple[str, ...]
     stock: tuple[float | None, ...]
     market: tuple[float | None, ...]
-    benchmark: str = '^GSPC'
+    benchmark: str = "^GSPC"
 
 
 @dataclass(frozen=True)
@@ -41,7 +41,7 @@ class CompanyInputs:
     market_price: float
     source: str
     retrieved_at: str
-    currency: str = 'USD'
+    currency: str = "USD"
     notes: tuple[str, ...] = ()
 
 
@@ -55,8 +55,8 @@ class Assumptions:
     tax_shield_rate: float = 0.21
     trading_days: int = 252
     min_capm_observations: int = 60
-    capex_policy: str = 'historical'
-    sensitivity_profile: str = 'lecture_scaled'
+    capex_policy: str = "historical"
+    sensitivity_profile: str = "lecture_scaled"
     growth_override: float | None = None
     wacc_override: float | None = None
 
@@ -79,11 +79,10 @@ def company_from_dict(value):
     KeyError: 'history'
     """
     data = dict(value)
-    data['history'] = tuple(AnnualFinancials(**row)
-                            for row in data['history'])
-    prices = dict(data['prices'])
-    for field in ('dates', 'stock', 'market'):
+    data["history"] = tuple(AnnualFinancials(**row) for row in data["history"])
+    prices = dict(data["prices"])
+    for field in ("dates", "stock", "market"):
         prices[field] = tuple(prices[field])
-    data['prices'] = PriceHistory(**prices)
-    data['notes'] = tuple(data.get('notes', ()))
+    data["prices"] = PriceHistory(**prices)
+    data["notes"] = tuple(data.get("notes", ()))
     return CompanyInputs(**data)

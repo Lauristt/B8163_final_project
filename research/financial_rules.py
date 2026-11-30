@@ -14,7 +14,8 @@ REVIEWED_ALIASES = [
         "reason": "Adobe presents this tag below total current liabilities; "
         "current debt is separately disclosed as DebtCurrent.",
         "evidence_accessions": [
-            "0000796343-24-000006", "0000796343-25-000004",
+            "0000796343-24-000006",
+            "0000796343-25-000004",
             "0000796343-25-000107",
         ],
     },
@@ -33,9 +34,16 @@ REVIEWED_ALIASES = [
 
 
 def reviewed_aliases(cik, field, end):
+    r"""Execute reviewed aliases with explicit inputs.
+
+    >>> reviewed_aliases('unknown', 'debt', '2021-01-01')
+    []
+    """
     return [
-        rule for rule in REVIEWED_ALIASES
-        if rule["cik"] == cik and rule["field"] == field
+        rule
+        for rule in REVIEWED_ALIASES
+        if rule["cik"] == cik
+        and rule["field"] == field
         and rule["from"] <= end <= rule["through"]
         and ("annual_ends_only" not in rule or end in rule["annual_ends_only"])
     ]

@@ -1,0 +1,16 @@
+name: Python checks
+on: [push, pull_request]
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: '3.11'
+      - run: uv sync --locked
+      - run: uv run python -m pytest tests --doctest-modules dcf research analytics acquisition diagnostics project.py workflow.py -q
+      - run: uv run python -m flake8 project.py workflow.py dcf research analytics acquisition diagnostics tests
+      - run: uv run python -m acquisition.verify
+      - run: uv run python -m acquisition.build_package
+      - run: git diff --exit-code -- local_data_pull.zip

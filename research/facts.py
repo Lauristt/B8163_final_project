@@ -9,7 +9,6 @@ import math
 
 from .financial_rules import reviewed_aliases
 
-
 TAGS = {
     "revenue": [
         "RevenueFromContractWithCustomerExcludingAssessedTax",
@@ -62,6 +61,14 @@ class AmbiguousFact(MissingFact):
 
 class FactBook:
     def __init__(self, payload, filings, event):
+        r"""Execute init with explicit inputs.
+
+        >>> book = FactBook({'facts': {}}, [],
+        ...     {'acceptanceDateTime': '2021-01-01T00:00:00Z',
+        ...      'reportDate': '2020-12-31', 'filingDate': '2021-01-01'})
+        >>> book.allowed, book.provenance
+        (set(), [])
+        """
         self.data = payload["facts"].get("us-gaap", {})
         self.dei = payload["facts"].get("dei", {})
         self.cik = str(payload.get("cik", "")).zfill(10)
@@ -78,6 +85,14 @@ class FactBook:
         self.provenance = []
 
     def candidates(self, tag, unit="USD", taxonomy=None):
+        r"""Execute candidates with explicit inputs.
+
+        >>> book = FactBook({'facts': {}}, [],
+        ...     {'acceptanceDateTime': '2021-01-01T00:00:00Z',
+        ...      'reportDate': '2020-12-31', 'filingDate': '2021-01-01'})
+        >>> book.candidates('Revenues')
+        []
+        """
         key = (tag, unit, id(taxonomy))
         if key in self._candidates:
             return self._candidates[key]
@@ -104,6 +119,16 @@ class FactBook:
         unit="USD",
         taxonomy=None,
     ):
+        r"""Execute pick with explicit inputs.
+
+        >>> book = FactBook({'facts': {}}, [],
+        ...     {'acceptanceDateTime': '2021-01-01T00:00:00Z',
+        ...      'reportDate': '2020-12-31', 'filingDate': '2021-01-01'})
+        >>> book.pick('revenue', '2020-12-31')
+        Traceback (most recent call last):
+        ...
+        research.facts.MissingFact: Missing revenue at 2020-12-31
+        """
         rules = reviewed_aliases(self.cik, field, end) if tags is None else []
         for tag in tags or (TAGS[field] + [r["tag"] for r in rules]):
             rows = []
@@ -143,6 +168,14 @@ class FactBook:
         raise MissingFact(f"Missing {field} at {end}")
 
     def annual_periods(self):
+        r"""Execute annual periods with explicit inputs.
+
+        >>> book = FactBook({'facts': {}}, [],
+        ...     {'acceptanceDateTime': '2021-01-01T00:00:00Z',
+        ...      'reportDate': '2020-12-31', 'filingDate': '2021-01-01'})
+        >>> book.annual_periods()
+        []
+        """
         periods = set()
         for tag in TAGS["revenue"]:
             for row in self.candidates(tag):
@@ -156,35 +189,57 @@ class FactBook:
         return sorted(periods)
 
     def diagnose(self):
-        """Collect overlapping input failures without imputing any values."""
+        r"""Collect overlapping input failures without imputing any values.
+
+        >>> book = FactBook({'facts': {}}, [],
+        ...     {'acceptanceDateTime': '2021-01-01T00:00:00Z',
+        ...      'reportDate': '2020-12-31', 'filingDate': '2021-01-01'})
+        >>> book.diagnose()[0]['field']
+        'history'
+        """
         begin = len(self.provenance)
         failures = []
         periods = self.annual_periods()[-4:]
         if len(periods) < 4:
-            failures.append({
-                "field": "history",
-                "reason": "Four annual revenue endpoints are required",
-            })
+            failures.append(
+                {
+                    "field": "history",
+                    "reason": "Four annual revenue endpoints are required",
+                }
+            )
         try:
-            queries = [
-                (field, end, True)
-                for end in periods[-3:]
-                for field in (
-                    "revenue", "ebit", "net_income", "tax", "cfo",
-                    "capex", "depreciation", "interest",
-                )
-            ] + [
-                (field, end, False)
-                for end in periods
-                for field in (
-                    "debt", "cash", "assets", "current_assets",
-                    "current_liabilities",
-                )
-            ] + [
-                (field, self.event["reportDate"], False)
-                for field in ("debt", "cash")
-                if self.event["reportDate"] not in periods
-            ]
+            queries = (
+                [
+                    (field, end, True)
+                    for end in periods[-3:]
+                    for field in (
+                        "revenue",
+                        "ebit",
+                        "net_income",
+                        "tax",
+                        "cfo",
+                        "capex",
+                        "depreciation",
+                        "interest",
+                    )
+                ]
+                + [
+                    (field, end, False)
+                    for end in periods
+                    for field in (
+                        "debt",
+                        "cash",
+                        "assets",
+                        "current_assets",
+                        "current_liabilities",
+                    )
+                ]
+                + [
+                    (field, self.event["reportDate"], False)
+                    for field in ("debt", "cash")
+                    if self.event["reportDate"] not in periods
+                ]
+            )
             for field, end, annual in sorted(queries):
                 try:
                     if field == "debt":
@@ -194,14 +249,22 @@ class FactBook:
                     else:
                         self.pick(field, end)
                 except ValueError as exc:
-                    failures.append({
-                        "field": field, "period_end": end, "reason": str(exc)
-                    })
+                    failures.append(
+                        {"field": field, "period_end": end, "reason": str(exc)}
+                    )
         finally:
             del self.provenance[begin:]
         return failures
 
     def optional(self, field, end, **kwargs):
+        r"""Execute optional with explicit inputs.
+
+        >>> book = FactBook({'facts': {}}, [],
+        ...     {'acceptanceDateTime': '2021-01-01T00:00:00Z',
+        ...      'reportDate': '2020-12-31', 'filingDate': '2021-01-01'})
+        >>> book.optional('revenue', '2020-12-31') is None
+        True
+        """
         try:
             return self.pick(field, end, **kwargs)
         except AmbiguousFact:
@@ -210,7 +273,16 @@ class FactBook:
             return None
 
     def component_sum(self, field, end, tags):
-        """Sum explicit, same-accession and same-period components only."""
+        r"""Sum explicit, same-accession and same-period components only.
+
+        >>> book = FactBook({'facts': {}}, [],
+        ...     {'acceptanceDateTime': '2021-01-01T00:00:00Z',
+        ...      'reportDate': '2020-12-31', 'filingDate': '2021-01-01'})
+        >>> book.component_sum('depreciation', '2020-12-31', ['X'])
+        Traceback (most recent call last):
+        ...
+        research.facts.MissingFact: Missing depreciation at 2020-12-31
+        """
         begin = len(self.provenance)
         try:
             values = [
@@ -221,16 +293,32 @@ class FactBook:
             if len(contexts) != 1:
                 raise MissingFact(f"Incompatible {field} component contexts")
             value = sum(values)
-            self.provenance.append({
-                **rows[0], "field": field, "tag": "derived:component_sum",
-                "val": value, "components": list(tags), "derived": True,
-            })
+            self.provenance.append(
+                {
+                    **rows[0],
+                    "field": field,
+                    "tag": "derived:component_sum",
+                    "val": value,
+                    "components": list(tags),
+                    "derived": True,
+                }
+            )
             return value
         except ValueError:
             del self.provenance[begin:]
             raise
 
     def flow(self, field, end):
+        r"""Execute flow with explicit inputs.
+
+        >>> book = FactBook({'facts': {}}, [],
+        ...     {'acceptanceDateTime': '2021-01-01T00:00:00Z',
+        ...      'reportDate': '2020-12-31', 'filingDate': '2021-01-01'})
+        >>> book.flow('revenue', '2020-12-31')
+        Traceback (most recent call last):
+        ...
+        research.facts.MissingFact: Missing revenue at 2020-12-31
+        """
         value = self.optional(field, end, annual=True)
         if value is not None:
             return value
@@ -250,6 +338,16 @@ class FactBook:
     def debt(self, end):
         # DebtCurrent includes short-term borrowings and current maturities.
         # Otherwise short-term borrowings must be explicitly disclosed, too.
+        r"""Execute debt with explicit inputs.
+
+        >>> book = FactBook({'facts': {}}, [],
+        ...     {'acceptanceDateTime': '2021-01-01T00:00:00Z',
+        ...      'reportDate': '2020-12-31', 'filingDate': '2021-01-01'})
+        >>> book.debt('2020-12-31')
+        Traceback (most recent call last):
+        ...
+        research.facts.MissingFact: Missing debt_noncurrent at 2020-12-31
+        """
         noncurrent = self.optional("debt_noncurrent", end)
         total = self.optional(
             "total_debt", end, tags=["DebtLongtermAndShorttermCombinedAmount"]
@@ -275,7 +373,8 @@ class FactBook:
                     "ShortTermBorrowings",
                     "CommercialPaper",
                     "ShortTermBorrowingsAndCurrentPortionOfLongTermDebt",
-                ] + [r["tag"] for r in rules],
+                ]
+                + [r["tag"] for r in rules],
             )
             for rule in rules:
                 if self.provenance[-1]["tag"] == rule["tag"]:
@@ -287,6 +386,16 @@ class FactBook:
         return current + noncurrent, current
 
     def annual(self, end, previous_end):
+        r"""Execute annual with explicit inputs.
+
+        >>> book = FactBook({'facts': {}}, [],
+        ...     {'acceptanceDateTime': '2021-01-01T00:00:00Z',
+        ...      'reportDate': '2020-12-31', 'filingDate': '2021-01-01'})
+        >>> book.annual('2020-12-31', '2019-12-31')
+        Traceback (most recent call last):
+        ...
+        research.facts.MissingFact: Missing revenue at 2020-12-31
+        """
         row = {
             name: self.flow(name, end)
             for name in (
@@ -313,21 +422,24 @@ class FactBook:
 
         # Balance-sheet operating working capital supplies a consistent
         # historical adapter where the lecture's Yahoo aggregate is absent.
-        def nwc(period):
-            _, current_debt = self.debt(period)
-            return (
-                self.pick("current_assets", period)
-                - self.pick("cash", period)
-                - self.pick("current_liabilities", period)
-                + current_debt
-            )
-
-        row["working_capital_cashflow"] = nwc(previous_end) - nwc(end)
+        row["working_capital_cashflow"] = self.nwc(previous_end) - self.nwc(
+            end
+        )
         if row["revenue"] <= 0 or row["capex"] < 0 or row["interest"] < 0:
             raise MissingFact("Invalid revenue, CAPEX or interest sign")
         return row
 
     def ttm_revenue(self, annual_end):
+        r"""Execute ttm revenue with explicit inputs.
+
+        >>> book = FactBook({'facts': {}}, [],
+        ...     {'acceptanceDateTime': '2021-01-01T00:00:00Z',
+        ...      'reportDate': '2020-12-31', 'filingDate': '2021-01-01'})
+        >>> book.ttm_revenue('2020-12-31')
+        Traceback (most recent call last):
+        ...
+        research.facts.MissingFact: Missing revenue at 2020-12-31
+        """
         end = self.event["reportDate"]
         annual_revenue = self.pick("revenue", annual_end, annual=True)
         if self.event["form"] == "10-K" or end == annual_end:
@@ -387,6 +499,16 @@ class FactBook:
         raise MissingFact("No compatible current/prior YTD revenue")
 
     def snapshot(self):
+        r"""Execute snapshot with explicit inputs.
+
+        >>> book = FactBook({'facts': {}}, [],
+        ...     {'acceptanceDateTime': '2021-01-01T00:00:00Z',
+        ...      'reportDate': '2020-12-31', 'filingDate': '2021-01-01'})
+        >>> book.snapshot()
+        Traceback (most recent call last):
+        ...
+        research.facts.MissingFact: Four annual revenue endpoints are required
+        """
         periods = self.annual_periods()
         if len(periods) < 4:
             raise MissingFact("Four annual revenue endpoints are required")
@@ -451,3 +573,21 @@ class FactBook:
             "provenance": self.provenance,
             "working_capital_method": "change_in_balance_sheet_operating_nwc",
         }
+
+    def nwc(self, period):
+        r"""Execute nwc with explicit inputs.
+
+        >>> from unittest.mock import Mock
+        >>> book = Mock()
+        >>> book.debt.return_value = (10, 1)
+        >>> book.pick.side_effect = [10, 2, 5]
+        >>> FactBook.nwc(book, '2020-12-31')
+        4
+        """
+        _, current_debt = self.debt(period)
+        return (
+            self.pick("current_assets", period)
+            - self.pick("cash", period)
+            - self.pick("current_liabilities", period)
+            + current_debt
+        )

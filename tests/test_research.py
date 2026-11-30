@@ -428,14 +428,17 @@ def test_universe_uses_historical_membership_and_sector():
         "companies": pd.DataFrame(
             {"gvkey": ["a", "b"], "cik": ["123", "456"], "fic": ["CAN", "USA"]}
         ),
-        "cik_links": pd.DataFrame({
-            "gvkey": ["a", "b"], "cik": ["123", "456"],
-            "source": ["CRSP/Compustat Merged"] * 2,
-            "link_desc": ["Valid CIK-GVKEY Link"] * 2,
-            "sec_start_date": ["2000-01-01"] * 2,
-            "link_start_date": ["2010-01-01"] * 2,
-            "link_end_date": [None] * 2,
-        }),
+        "cik_links": pd.DataFrame(
+            {
+                "gvkey": ["a", "b"],
+                "cik": ["123", "456"],
+                "source": ["CRSP/Compustat Merged"] * 2,
+                "link_desc": ["Valid CIK-GVKEY Link"] * 2,
+                "sec_start_date": ["2000-01-01"] * 2,
+                "link_start_date": ["2010-01-01"] * 2,
+                "link_end_date": [None] * 2,
+            }
+        ),
         "names": pd.DataFrame(
             {
                 "permno": [1, 2],

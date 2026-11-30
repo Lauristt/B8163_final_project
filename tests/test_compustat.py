@@ -12,27 +12,61 @@ from research.compustat import FinancialProbe, available_rows
 def records():
     annual = []
     for year in range(2017, 2021):
-        annual.append({
-            "datadate": f"{year}-12-31", "fyear": year, "curcd": "USD",
-            "pitdate1": f"{year + 1}-02-01", "pitdate2": "9999-12-31",
-            "sale": 100, "at": 200, "act": 70, "lct": 40, "ch": 5,
-            "dlc": 1, "dltt": 10, "oiadp": 20, "ni": 15, "txt": 5,
-            "oancf": 25, "capx": 10, "dp": 5, "xint": 1, "csho": 2,
-        })
-    quarterly = [{
-        "datadate": "2020-12-31", "fyearq": 2020, "fqtr": 4,
-        "pitdate1": "2021-02-01", "pitdate2": "9999-12-31",
-        "curcdq": "USD", "chq": 5, "dlcq": 1, "dlttq": 10,
-        "cshoq": 2, "saley": 100,
-    }]
+        annual.append(
+            {
+                "datadate": f"{year}-12-31",
+                "fyear": year,
+                "curcd": "USD",
+                "pitdate1": f"{year + 1}-02-01",
+                "pitdate2": "9999-12-31",
+                "sale": 100,
+                "at": 200,
+                "act": 70,
+                "lct": 40,
+                "ch": 5,
+                "dlc": 1,
+                "dltt": 10,
+                "oiadp": 20,
+                "ni": 15,
+                "txt": 5,
+                "oancf": 25,
+                "capx": 10,
+                "dp": 5,
+                "xint": 1,
+                "csho": 2,
+            }
+        )
+    quarterly = [
+        {
+            "datadate": "2020-12-31",
+            "fyearq": 2020,
+            "fqtr": 4,
+            "pitdate1": "2021-02-01",
+            "pitdate2": "9999-12-31",
+            "curcdq": "USD",
+            "chq": 5,
+            "dlcq": 1,
+            "dlttq": 10,
+            "cshoq": 2,
+            "saley": 100,
+        }
+    ]
     return annual, quarterly
 
 
 def test_effective_end_inclusive_and_future_revision_excluded():
-    old = {"datadate": "2020-12-31", "pitdate1": "2021-02-01",
-           "pitdate2": "2021-03-02", "sale": 100}
-    new = {**old, "pitdate1": "2021-03-03", "pitdate2": "9999-12-31",
-           "sale": 110}
+    old = {
+        "datadate": "2020-12-31",
+        "pitdate1": "2021-02-01",
+        "pitdate2": "2021-03-02",
+        "sale": 100,
+    }
+    new = {
+        **old,
+        "pitdate1": "2021-03-03",
+        "pitdate2": "9999-12-31",
+        "sale": 110,
+    }
     assert available_rows([old, new], "2021-03-02") == [old]
     assert available_rows([old, new], "2021-03-03") == [new]
     assert available_rows([old, new], "2021-01-31") == []
@@ -72,9 +106,10 @@ def test_old_irrelevant_duplicate_does_not_poison_current_period(records):
     qq += [{**qq[0], "datadate": "2018-06-30"}] * 2
     assert FinancialProbe(aa, qq, "2021-03-31").inspect()["ready"]
     qq.append(copy.deepcopy(qq[0]))
-    assert "ambiguous_latest_quarter" in FinancialProbe(
-        aa, qq, "2021-03-31"
-    ).inspect()["failures"]
+    assert (
+        "ambiguous_latest_quarter"
+        in FinancialProbe(aa, qq, "2021-03-31").inspect()["failures"]
+    )
 
 
 def test_explicit_fallback_value_and_provenance(records):
@@ -87,8 +122,7 @@ def test_explicit_fallback_value_and_provenance(records):
 
     result = FinancialProbe(aa, qq, "2021-03-31", fallback).inspect()
     assert result["ready"]
-    evidence = [e for e in result["evidence"]
-                if e["source"] == "sec_fallback"]
+    evidence = [e for e in result["evidence"] if e["source"] == "sec_fallback"]
     assert evidence[0]["value_millions"] == 2
     assert evidence[0]["accession"] == "original"
 
@@ -98,14 +132,32 @@ def test_sec_fallback_normalized_period_units_and_no_future_revision():
         {"accessionNumber": "old", "acceptanceDateTime": "2021-02-01T20:00Z"},
         {"accessionNumber": "new", "acceptanceDateTime": "2021-04-01T20:00Z"},
     ]
-    fact = {"end": "2020-12-26", "val": 7_000_000, "accn": "old",
-            "filed": "2021-02-01", "form": "10-K"}
-    payload = {"facts": {"us-gaap": {
-        "CashAndCashEquivalentsAtCarryingValue": {"units": {"USD": [
-            fact, {**fact, "accn": "new", "filed": "2021-04-01",
-                   "val": 9_000_000},
-        ]}},
-    }}}
+    fact = {
+        "end": "2020-12-26",
+        "val": 7_000_000,
+        "accn": "old",
+        "filed": "2021-02-01",
+        "form": "10-K",
+    }
+    payload = {
+        "facts": {
+            "us-gaap": {
+                "CashAndCashEquivalentsAtCarryingValue": {
+                    "units": {
+                        "USD": [
+                            fact,
+                            {
+                                **fact,
+                                "accn": "new",
+                                "filed": "2021-04-01",
+                                "val": 9_000_000,
+                            },
+                        ]
+                    }
+                },
+            }
+        }
+    }
     value, evidence = SecFallback(payload, filings, "2021-03-31")(
         "ch", "2020-12-31", True
     )
@@ -128,10 +180,22 @@ def test_sign_currency_and_staleness_fail_closed(records):
 
 def test_ttm_cannot_use_an_old_annual_base_or_noncomparable_prior(records):
     aa, qq = records
-    qq = [{**qq[0], "datadate": "2021-03-31", "fqtr": 1,
-           "fyearq": 2021, "saley": 30},
-          {**qq[0], "datadate": "2020-03-31", "fqtr": 1,
-           "fyearq": 2020, "saley": 25}]
+    qq = [
+        {
+            **qq[0],
+            "datadate": "2021-03-31",
+            "fqtr": 1,
+            "fyearq": 2021,
+            "saley": 30,
+        },
+        {
+            **qq[0],
+            "datadate": "2020-03-31",
+            "fqtr": 1,
+            "fyearq": 2020,
+            "saley": 25,
+        },
+    ]
     assert FinancialProbe(aa, qq, "2021-05-31").inspect()["ready"]
     aa[-1]["fyear"] = 2019
     result = FinancialProbe(aa, qq, "2021-05-31").inspect()

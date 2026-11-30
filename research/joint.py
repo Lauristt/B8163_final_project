@@ -25,6 +25,11 @@ from .signals import construct, validate
 
 
 def market_lookup(frame):
+    r"""Execute market lookup with explicit inputs.
+
+    >>> market_lookup(pd.DataFrame())
+    {}
+    """
     return {
         (r.date, int(r.permno)): {
             "ret": float(r.ret),
@@ -37,6 +42,12 @@ def market_lookup(frame):
 
 
 def schedules_from(months, calendar):
+    r"""Execute schedules from with explicit inputs.
+
+    >>> schedules_from([{'decision': '2021-01-29', 'weights': {1: .75}}],
+    ...                ['2021-01-29', '2021-02-01'])
+    {'2021-02-01': {1: 0.75}}
+    """
     orders = {}
     for month in months:
         index = bisect_right(calendar, month["decision"])
@@ -46,18 +57,29 @@ def schedules_from(months, calendar):
     return orders
 
 
-def build(source, output, spec, workers=2, verify=True, plot=True):
+def build(
+    source, output, spec, workers=2, verify=True, plot=True, dcf_prices=None
+):
+    r"""Execute build with explicit inputs.
+
+    >>> build(Path('.'), Path('.'), {})
+    Traceback (most recent call last):
+    ...
+    KeyError: 'long_weight'
+    """
     validate(spec)
     names = [
         "manifest.json",
-        "valuations.json",
         "coverage.json",
         "return_timeline.json",
     ]
     source_hashes = {n: digest((source / n).read_bytes()) for n in names}
-    manifest, values, coverage, timeline = [
+    manifest, coverage, timeline = [
         json.loads((source / n).read_text()) for n in names
     ]
+    source_hashes["inputs.json"] = digest(
+        (source / "inputs.json").read_bytes()
+    )
     original = manifest["config"]["research"]
     price_name = "prices_" + manifest["scope"]
     price_meta = f"wrds/{price_name}.csv.gz.meta.json"
@@ -70,18 +92,26 @@ def build(source, output, spec, workers=2, verify=True, plot=True):
         raise ValueError("Duplicate market security/date")
     ledger = {r["key"]: r for r in coverage}
     by_date = {d: [] for d in timeline["formation_dates"]}
-    for value in values:
-        if value["status"] != "ok":
+    from dcf.interface import load_prices, validate_prices
+
+    frozen_inputs = json.loads((source / "inputs.json").read_text())
+    snapshots = {t[0]: t[1] for t in frozen_inputs["tasks"]}
+    if dcf_prices is not None:
+        price_records = load_prices(dcf_prices, set(snapshots))
+    else:
+        # Backwards-compatible adapter; portfolio code only sees price records.
+        source_hashes["valuations.json"] = digest(
+            (source / "valuations.json").read_bytes()
+        )
+        values = json.loads((source / "valuations.json").read_text())
+        price_records = legacy_prices(values, snapshots)
+        price_records = validate_prices(price_records, set(snapshots))
+    for key, valuation in price_records.items():
+        if valuation["status"] != "ok":
             continue
-        record = ledger[value["key"]]
-        cash = value["variants"]["cash"]
-        # The archived cash variant uses unadjusted growth. Tone is only a
-        # separate sign/threshold signal here; no adjusted variant is used.
-        if cash["growth"] != value["growth"]:
-            raise ValueError("Source cash DCF contains a growth adjustment")
+        record = ledger[key]
         price = quotes[(record["decision"], record["permno"])]
-        if abs(cash["share_price"] / price - 1 - cash["upside"]) > 1e-8:
-            raise ValueError("Source valuation/market quote mismatch")
+        dcf_price = valuation["dcf_price"]
         by_date[record["decision"]].append(
             {
                 **{
@@ -96,10 +126,10 @@ def build(source, output, spec, workers=2, verify=True, plot=True):
                         "accession",
                     )
                 },
-                "tone_change": value["tone_change"],
-                "dcf_price": cash["share_price"],
+                "tone_change": snapshots[key]["tone_change"],
+                "dcf_price": dcf_price,
                 "market_price": price,
-                "upside": cash["upside"],
+                "upside": dcf_price / price - 1,
             }
         )
     tasks = [(d, candidates, spec) for d, candidates in by_date.items()]
@@ -120,6 +150,10 @@ def build(source, output, spec, workers=2, verify=True, plot=True):
         ["date", "permno", "ret", "retx", "executable", "terminal"]
     ]
     output.mkdir(parents=True, exist_ok=False)
+    write_json(
+        output / "dcf_prices.json",
+        {"schema_version": 1, "prices": list(price_records.values())},
+    )
     cache_bytes(
         output / "market.csv.gz",
         gzip.compress(frozen.to_csv(index=False).encode(), mtime=0),
@@ -220,6 +254,10 @@ def build(source, output, spec, workers=2, verify=True, plot=True):
         {
             "created_at": now(),
             "strategy": "independent_joint_signals",
+            "valuation_contract": "dcf-prices/v1",
+            "dcf_prices_sha256": digest(
+                (output / "dcf_prices.json").read_bytes()
+            ),
             "spec": spec,
             "period": period,
             "source_run_name": source.name,
@@ -272,6 +310,18 @@ def build(source, output, spec, workers=2, verify=True, plot=True):
 
 
 def replay(path, workers=2, verify=True):
+    r"""Execute replay with explicit inputs.
+
+    >>> import tempfile
+    >>> from pathlib import Path
+    >>> with tempfile.TemporaryDirectory() as folder:
+    ...     p = Path(folder)
+    ...     try:
+    ...         replay(p)
+    ...     except FileNotFoundError:
+    ...         print('Missing frozen inputs')
+    Missing frozen inputs
+    """
     saved = json.loads((path / "inputs.json").read_text())
     months = construct(saved["tasks"], workers, verify)
     expected = json.loads((path / "signals.json").read_text())
@@ -326,4 +376,42 @@ def replay(path, workers=2, verify=True):
         "parallel_selection_verified": verify,
     }
     write_json(path / "replay_validation.json", result)
+    return result
+
+
+def legacy_prices(values, snapshots):
+    """Adapt archived cash valuations to the independent price interface.
+
+    >>> row = {'key': '2021-01-29/1',
+    ...        'status': 'excluded', 'reason': 'missing'}
+    >>> legacy_prices([row], {row['key']: {}})[0]['dcf_price'] is None
+    True
+    """
+    result = []
+    for value in values:
+        key = value["key"]
+        if key not in snapshots:
+            raise ValueError("Unknown archived valuation key")
+        decision, permno = key.split("/")
+        price = None
+        if value["status"] == "ok":
+            cash = value["variants"]["cash"]
+            if cash["growth"] != value["growth"]:
+                raise ValueError(
+                    "Source cash DCF contains a growth adjustment"
+                )
+            price = cash["share_price"]
+        result.append(
+            dict(
+                decision=decision,
+                permno=int(permno),
+                available_on=decision,
+                price_basis_date=decision,
+                currency="USD",
+                model_id="archived-cash-v1",
+                status=value["status"],
+                dcf_price=price,
+                reason=value.get("reason", ""),
+            )
+        )
     return result

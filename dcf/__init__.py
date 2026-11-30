@@ -3,4 +3,4 @@
 from .batch import run_batch
 from .models import Assumptions, CompanyInputs, ValuationTask
 
-__all__ = ['Assumptions', 'CompanyInputs', 'ValuationTask', 'run_batch']
+__all__ = ["Assumptions", "CompanyInputs", "ValuationTask", "run_batch"]

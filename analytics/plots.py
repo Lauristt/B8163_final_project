@@ -20,6 +20,13 @@ STYLES = {
 
 
 def canvas(title, ylabel, note, size=(7, 4.5)):
+    r"""Execute canvas with explicit inputs.
+
+    >>> fig, ax = canvas('Title', 'NAV', 'Note')
+    >>> ax.get_ylabel()
+    'NAV'
+    >>> plt.close(fig)
+    """
     fig, ax = plt.subplots(figsize=size)
     fig.subplots_adjust(left=0.14, right=0.96, bottom=0.22, top=0.79)
     fig.text(0.14, 0.94, title, fontsize=11, weight="bold")
@@ -32,12 +39,33 @@ def canvas(title, ylabel, note, size=(7, 4.5)):
 
 
 def save(fig, folder, name):
+    r"""Execute save with explicit inputs.
+
+    >>> import tempfile
+    >>> from pathlib import Path
+    >>> with tempfile.TemporaryDirectory() as folder:
+    ...     p = Path(folder)
+    ...     fig, ax = canvas('Title', 'NAV', 'Note')
+    ...     save(fig, p, 'chart')
+    ...     sorted(x.suffix for x in p.iterdir())
+    ['.png', '.svg']
+    """
     fig.savefig(folder / (name + ".png"), dpi=300)
     fig.savefig(folder / (name + ".svg"))
     plt.close(fig)
 
 
 def plot_all(output, frames, monthly, spec):
+    r"""Execute plot all with explicit inputs.
+
+    >>> import tempfile
+    >>> from pathlib import Path
+    >>> with tempfile.TemporaryDirectory() as folder:
+    ...     plot_all(Path(folder), {}, None, {})
+    Traceback (most recent call last):
+    ...
+    KeyError: 'cost_bps'
+    """
     figures = output / "figures"
     figures.mkdir()
     bleeding = figures / "bleeding_by_period"

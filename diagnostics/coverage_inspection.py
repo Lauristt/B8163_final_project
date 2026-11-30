@@ -14,7 +14,6 @@ from research.config import data_root, local_path, settings, write_json
 from research.facts import FactBook, TAGS
 from research.sec import SecClient
 
-
 TEXT_ERRORS = {
     "Comparable MD&A pair unavailable",
     "No bounded MD&A section with sufficient narrative",
@@ -23,10 +22,22 @@ TEXT_ERRORS = {
 
 
 def reason(event):
+    r"""Execute reason with explicit inputs.
+
+    >>> reason({'reason': 'Missing debt at 2020-12-31'})
+    'Missing debt'
+    """
     return event.get("reason", "ok").split(" at ")[0]
 
 
 def financial_pass(event):
+    r"""Execute financial pass with explicit inputs.
+
+    >>> financial_pass({'stage': 'financial'})
+    False
+    >>> financial_pass({'status': 'ok'})
+    True
+    """
     if "stage" in event:
         return event["stage"] != "financial"
     return event["status"] == "ok" or reason(event) in TEXT_ERRORS
@@ -36,10 +47,26 @@ class CachedFactBook(FactBook):
     """Memoize candidate filtering without changing selection rules."""
 
     def __init__(self, *args):
+        r"""Execute init with explicit inputs.
+
+        >>> book = CachedFactBook({'facts': {}}, [],
+        ...     {'acceptanceDateTime': '2021-01-01T00:00:00Z'})
+        >>> book._candidate_cache
+        {}
+        """
         super().__init__(*args)
         self._candidate_cache = {}
 
     def candidates(self, tag, unit="USD", taxonomy=None):
+        r"""Execute candidates with explicit inputs.
+
+        >>> book = CachedFactBook({'facts': {}}, [],
+        ...     {'acceptanceDateTime': '2021-01-01T00:00:00Z'})
+        >>> book.candidates('Revenues')
+        []
+        >>> book.candidates('Revenues')
+        []
+        """
         key = (tag, unit, id(taxonomy))
         if key not in self._candidate_cache:
             self._candidate_cache[key] = super().candidates(
@@ -49,6 +76,18 @@ class CachedFactBook(FactBook):
 
 
 def audit(run, output, probe=False):
+    r"""Execute audit with explicit inputs.
+
+    >>> import tempfile
+    >>> from pathlib import Path
+    >>> with tempfile.TemporaryDirectory() as folder:
+    ...     p = Path(folder)
+    ...     try:
+    ...         audit(p, p)
+    ...     except FileNotFoundError:
+    ...         print('Source artifacts are required')
+    Source artifacts are required
+    """
     settings()
     ledger = json.loads((run / "coverage.json").read_text())
     inputs = json.loads((run / "inputs.json").read_text())
@@ -58,9 +97,7 @@ def audit(run, output, probe=False):
     issuers, stages, dominant = [], Counter(), Counter()
     prepared = {}
     for cik in coverage.cik:
-        raw = json.loads(
-            (prepared_dir / f"{cik}.json").read_text()
-        )
+        raw = json.loads((prepared_dir / f"{cik}.json").read_text())
         events = raw["events"]
         monthly = [r for r in ledger if r["cik"] == cik]
         has_financials = any(financial_pass(e) for e in events)
@@ -68,13 +105,15 @@ def audit(run, output, probe=False):
         stage = (
             "valid_monthly"
             if any(r["status"] == "ok" for r in monthly)
-            else "no_monthly"
-            if has_text
-            else "text_gate"
-            if has_financials
-            else "no_events"
-            if not events
-            else "financial_gate"
+            else (
+                "no_monthly"
+                if has_text
+                else (
+                    "text_gate"
+                    if has_financials
+                    else "no_events" if not events else "financial_gate"
+                )
+            )
         )
         stages[stage] += 1
         reasons = Counter(reason(e) for e in events)
@@ -122,17 +161,13 @@ def audit(run, output, probe=False):
     report = {
         "run": str(run.name),
         "stage_counts": dict(stages),
-        "financial_gate_dominant_first_failure": dict(
-            dominant.most_common()
-        ),
+        "financial_gate_dominant_first_failure": dict(dominant.most_common()),
         "monthly_first_failures": dict(
             Counter(reason(r) for r in ledger).most_common()
         ),
         "event_first_failures": dict(
             Counter(
-                reason(e)
-                for d in prepared.values()
-                for e in d["events"]
+                reason(e) for d in prepared.values() for e in d["events"]
             ).most_common()
         ),
         "financial_events": sum(r["financial_events"] for r in issuers),
@@ -143,23 +178,34 @@ def audit(run, output, probe=False):
         "not counts of all jointly missing fields.",
     }
     write_json(output / "coverage_audit.json", report)
-    print(json.dumps({k: report[k] for k in (
-        "stage_counts", "financial_events", "sectors"
-    )}), flush=True)
+    print(
+        json.dumps(
+            {
+                k: report[k]
+                for k in ("stage_counts", "financial_events", "sectors")
+            }
+        ),
+        flush=True,
+    )
     if not probe:
         return
     # Change only this diagnostic process's dictionary, never the source.
     original = list(TAGS["interest"])
     TAGS["interest"] = [
-        "InterestExpenseNonoperating" if t == "InterestExpenseNonOperating"
-        else t for t in original
+        (
+            "InterestExpenseNonoperating"
+            if t == "InterestExpenseNonOperating"
+            else t
+        )
+        for t in original
     ]
     client = SecClient(offline=True)
     results, inventory = [], Counter()
     try:
         for number, (cik, item) in enumerate(prepared.items(), 1):
             filings, facts = client.issuer(
-                cik, inputs["config"]["research"]["warmup_start"],
+                cik,
+                inputs["config"]["research"]["warmup_start"],
                 inputs["config"]["research"]["end"],
             )
             inventory.update(facts["facts"].get("us-gaap", {}).keys())
@@ -170,38 +216,56 @@ def audit(run, output, probe=False):
                     status = "ok"
                 except ValueError as exc:
                     status = str(exc)
-                rows.append({
-                    "accession": event["filing"]["accessionNumber"],
-                    "filing_date": event["filing"]["filingDate"],
-                    "original_financial_pass": financial_pass(event),
-                    "original_reason": reason(event),
-                    "corrected_case_result": status,
-                })
-            results.append({
-                "cik": cik,
-                "ticker": item["company"]["ticker"],
-                "events": rows,
-            })
+                rows.append(
+                    {
+                        "accession": event["filing"]["accessionNumber"],
+                        "filing_date": event["filing"]["filingDate"],
+                        "original_financial_pass": financial_pass(event),
+                        "original_reason": reason(event),
+                        "corrected_case_result": status,
+                    }
+                )
+            results.append(
+                {
+                    "cik": cik,
+                    "ticker": item["company"]["ticker"],
+                    "events": rows,
+                }
+            )
             if number % 25 == 0:
                 print(f"Interest-case diagnostic {number}/444", flush=True)
     finally:
         TAGS["interest"] = original
         client.close()
-    write_json(output / "interest_case_probe.json", {
-        "interpretation": "Financial gate only; additional recovered "
-        "events still require MD&A, monthly eligibility and valuation checks. "
-        "No portfolio is recalculated and no backtest is changed.",
-        "tag_inventory": dict(inventory),
-        "issuers": results,
-    })
+    write_json(
+        output / "interest_case_probe.json",
+        {
+            "interpretation": "Financial gate only; additional recovered "
+            "events still require MD&A, monthly eligibility "
+            "and valuation checks. "
+            "No portfolio is recalculated and no backtest is changed.",
+            "tag_inventory": dict(inventory),
+            "issuers": results,
+        },
+    )
     print("Saved isolated case-correction diagnostic", flush=True)
 
 
 def probe_fields(run, output):
-    """Check fields independently in each issuer's latest study-window 10-K.
+    r"""Check fields independently in each issuer's latest study-window 10-K.
 
     Alternatives are evidence for investigation, never assumed equivalent.
     This is a diagnostic cross-section, not a replacement backtest universe.
+
+    >>> import tempfile
+    >>> from pathlib import Path
+    >>> with tempfile.TemporaryDirectory() as folder:
+    ...     p = Path(folder)
+    ...     try:
+    ...         probe_fields(p, p)
+    ...     except FileNotFoundError:
+    ...         print('Source artifacts are required')
+    Source artifacts are required
     """
     settings()
     coverage = pd.read_csv(run / "issuer_coverage.csv", dtype={"cik": str})
@@ -229,7 +293,8 @@ def probe_fields(run, output):
                 company["cik"], "2016-01-01", "2025-12-31"
             )
             annuals = [
-                f for f in filings
+                f
+                for f in filings
                 if f["form"] == "10-K" and f["filingDate"] >= "2020-01-01"
             ]
             if not annuals:
@@ -245,14 +310,23 @@ def probe_fields(run, output):
                     (field, end, True)
                     for end in periods[1:]
                     for field in (
-                        "revenue", "ebit", "net_income", "tax", "cfo",
-                        "capex", "depreciation", "interest",
+                        "revenue",
+                        "ebit",
+                        "net_income",
+                        "tax",
+                        "cfo",
+                        "capex",
+                        "depreciation",
+                        "interest",
                     )
                 ] + [
                     (field, end, False)
                     for end in periods
                     for field in (
-                        "debt", "assets", "cash", "current_assets",
+                        "debt",
+                        "assets",
+                        "cash",
+                        "current_assets",
                         "current_liabilities",
                     )
                 ]
@@ -272,36 +346,52 @@ def probe_fields(run, output):
                                 found.append({"tag": tag, "value": value})
                             except ValueError:
                                 pass
-                        failures.append({
-                            "field": field, "period_end": end,
-                            "reason": str(exc), "candidate_facts": found,
-                        })
+                        failures.append(
+                            {
+                                "field": field,
+                                "period_end": end,
+                                "reason": str(exc),
+                                "candidate_facts": found,
+                            }
+                        )
             missing_counts.update({r["field"] for r in failures})
-            alternative_counts.update({
-                (r["field"], a["tag"])
-                for r in failures for a in r.get("candidate_facts", [])
-            })
-            records.append({
-                "ticker": company["ticker"], "cik": company["cik"],
-                "filing": event, "periods": periods, "failures": failures,
-            })
+            alternative_counts.update(
+                {
+                    (r["field"], a["tag"])
+                    for r in failures
+                    for a in r.get("candidate_facts", [])
+                }
+            )
+            records.append(
+                {
+                    "ticker": company["ticker"],
+                    "cik": company["cik"],
+                    "filing": event,
+                    "periods": periods,
+                    "failures": failures,
+                }
+            )
             if number % 50 == 0:
                 print(f"Independent field audit {number}/444", flush=True)
     finally:
         client.close()
-    write_json(output / "independent_field_probe.json", {
-        "scope": "Latest original 10-K in 2020–2025 per issuer; "
-        "fields checked independently under the unchanged production tags",
-        "warning": "Candidate facts are not assumed semantically equivalent. "
-        "Counts overlap and do not predict fully recovered issuers.",
-        "issuers_assessed": len(records),
-        "issuers_missing_each_field": dict(missing_counts.most_common()),
-        "candidate_fact_counts": [
-            {"field": k[0], "tag": k[1], "issuers": n}
-            for k, n in alternative_counts.most_common()
-        ],
-        "issuers": records,
-    })
+    write_json(
+        output / "independent_field_probe.json",
+        {
+            "scope": "Latest original 10-K in 2020–2025 per issuer; "
+            "fields checked independently under the unchanged production tags",
+            "warning": "Candidate facts are not assumed "
+            "semantically equivalent. "
+            "Counts overlap and do not predict fully recovered issuers.",
+            "issuers_assessed": len(records),
+            "issuers_missing_each_field": dict(missing_counts.most_common()),
+            "candidate_fact_counts": [
+                {"field": k[0], "tag": k[1], "issuers": n}
+                for k, n in alternative_counts.most_common()
+            ],
+            "issuers": records,
+        },
+    )
 
 
 if __name__ == "__main__":

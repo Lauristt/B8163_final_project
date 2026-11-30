@@ -9,9 +9,8 @@ model weights, DCF calculations or portfolio results.
 Install Python 3.11 and the pinned dependencies, then supply your own credentials:
 
 ```sh
-python3.11 -m venv .venv
+uv sync --locked
 source .venv/bin/activate
-python -m pip install -r requirements.txt
 cp .env.example .env
 python project.py --plan
 python project.py
@@ -21,11 +20,19 @@ python project.py
 Treasury and dictionary downloads, then the recorded SEC request set. `--plan`
 performs no network requests and requires no credentials. WRDS access still
 requires an authorized personal account and may require Duo. Set
-`WRDS_USERNAME` and a project/contact email in `SEC_USER_AGENT`; do not copy
+`WRDS_USERNAME` and `WRDS_PASSWORD` in `.env`; approve Duo if prompted.
+SEC requests default to the public project URL as identification;
+`SEC_USER_AGENT` supplies your personal project/contact identification. In our
+live check, the generic default returned 403 and private contact returned 200,
+so a fresh SEC download may require this extra setting. WRDS credentials alone
+cannot guarantee SEC access. No personal contact is embedded in the ZIP. Do not copy
 anyone else's password or pgpass file. Relative `DATA_DIR` resolves against the
 extracted package, not the shell working directory.
 
-From the main repository, use `python -m acquisition.cli` instead. The repository
+From the main repository, copy `acquisition/.env.example` to
+`acquisition/.env`, fill in your credentials, and use
+`python -m acquisition.cli` instead. That private file is loaded before the root
+`.env`, without overriding existing shell variables. The repository
 root `project.py` keeps its existing research/DCF commands; the ZIP intentionally
 has the acquisition-specific `project.py` at its root.
 
@@ -37,12 +44,10 @@ has the acquisition-specific `project.py` at its root.
   `compustat` and `sec` adapters. `python -m acquisition.build_package` bundles
   those exact files automatically. There is no separately maintained copied
   implementation. Changes to shared acquisition logic reach the next ZIP build.
-- Doctests: acquisition-specific functions contain executable examples, with
-  network/database calls mocked. `python -m acquisition.verify` runs these
-  offline, validates all public request paths and checks cache-corruption
-  detection. The older shared research adapters retain their existing test
-  coverage; this acquisition delivery does not claim that every function in
-  the entire research repository meets the assignment's doctest criterion.
+- Doctests: every named bundled function contains executable examples.
+  `python -m acquisition.verify` checks the acquisition and shared adapter
+  examples offline, validates public request paths and tests cache-corruption
+  detection. Database/network boundaries are mocked in examples.
 - Style/readability: PEP 8, descriptive names, small shared operations and
   uppercase constants. Comments explain scope/assumptions; API docstrings
   explain interfaces and examples.
@@ -96,12 +101,12 @@ SEC requests are throttled and cached. The broader original SEC cache is about
 ```sh
 python -m acquisition.verify
 # In the source repository with development dependencies:
-python -m pytest tests acquisition --doctest-modules dcf project.py -q
+python -m pytest tests --doctest-modules acquisition research dcf analytics diagnostics project.py workflow.py -q
 python -m flake8 acquisition research
 python -m acquisition.build_package
 ```
 
-`requirements.txt` is the existing pinned project environment. Shared modules
+`pyproject.toml` and `uv.lock` pin the project environment. Shared modules
 are bundled by file, so some unused financial helper definitions and legacy
 transitive dependencies remain. No financial analysis executes during a pull.
 Live redownload of the multi-gigabyte corpus is deliberately not part of offline

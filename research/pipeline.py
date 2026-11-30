@@ -37,6 +37,13 @@ from .valuation import run_tasks
 
 
 def preparation_hash(config):
+    r"""Execute preparation hash with explicit inputs.
+
+    >>> preparation_hash({})
+    Traceback (most recent call last):
+    ...
+    KeyError: 'research'
+    """
     if config["research"].get("financial_source") == "wrds":
         from .wrds_preparation import preparation_hash as wrds_hash
 
@@ -47,13 +54,24 @@ def preparation_hash(config):
     ).encode()
     content += inspect.getsource(prepare_filings).encode()
     for name in (
-        "text.py", "facts.py", "financial_rules.py", "sec.py", "lexicon.py"
+        "text.py",
+        "facts.py",
+        "financial_rules.py",
+        "sec.py",
+        "lexicon.py",
     ):
         content += (Path(__file__).parent / name).read_bytes()
     return digest(content)
 
 
 def prepare_filings(selected, config, limit=None, offline=False, scope="full"):
+    r"""Execute prepare filings with explicit inputs.
+
+    >>> prepare_filings(None, {})
+    Traceback (most recent call last):
+    ...
+    KeyError: 'research'
+    """
     if config["research"].get("financial_source") == "wrds":
         from .wrds_preparation import prepare
 
@@ -156,14 +174,16 @@ def prepare_filings(selected, config, limit=None, offline=False, scope="full"):
                     continue
                 accession = filing["accessionNumber"]
                 event = {
-                    "filing": filing, "status": "excluded", "stage": "text"
+                    "filing": filing,
+                    "status": "excluded",
+                    "stage": "text",
                 }
                 try:
                     if accession in financial_errors:
                         event["stage"] = "financial"
-                        event["failed_requirements"] = (
-                            financial_diagnostics[accession]
-                        )
+                        event["failed_requirements"] = financial_diagnostics[
+                            accession
+                        ]
                         raise ValueError(financial_errors[accession])
                     if accession not in new:
                         raise ValueError(
@@ -231,6 +251,15 @@ def prepare_filings(selected, config, limit=None, offline=False, scope="full"):
 
 
 def treasury(spec, offline=False):
+    r"""Execute treasury with explicit inputs.
+
+    >>> from unittest.mock import patch
+    >>> with patch('pathlib.Path.exists', return_value=False):
+    ...     treasury({}, offline=True)
+    Traceback (most recent call last):
+    ...
+    FileNotFoundError: Offline Treasury cache is missing
+    """
     path = data_root() / "external" / "treasury_10y.csv"
     if not path.exists():
         if offline:
@@ -249,7 +278,14 @@ def treasury(spec, offline=False):
 
 
 def monthly_returns(series, calendar):
-    """Complete months only, without filling gaps or partial-month returns."""
+    r"""Complete months only, without filling gaps or partial-month returns.
+
+    >>> series = pd.Series([.1, -.1], index=['2021-01-04', '2021-01-05'])
+    >>> round(monthly_returns(series, list(series.index))['2021-01'], 8)
+    -0.01
+    >>> monthly_returns(series.iloc[:1], list(series.index))
+    {}
+    """
     grouped = series.groupby(series.index.str[:7])
     expected = pd.Series(calendar).groupby(pd.Series(calendar).str[:7]).size()
     result = {}
@@ -260,6 +296,13 @@ def monthly_returns(series, calendar):
 
 
 def build_tasks(config, scope="pilot", offline=False):
+    r"""Execute build tasks with explicit inputs.
+
+    >>> build_tasks({})
+    Traceback (most recent call last):
+    ...
+    KeyError: 'research'
+    """
     spec = config["research"]
     frames = {
         n: load_frame(n)
@@ -325,7 +368,9 @@ def build_tasks(config, scope="pilot", offline=False):
             # Fixed original cohort; retain former index members, but update
             # sector/identity eligibility at each decision date.
             eligible = universe_at(
-                frames, decision, spec["excluded_sectors"],
+                frames,
+                decision,
+                spec["excluded_sectors"],
                 selected.permno.unique().tolist(),
             )
         else:
@@ -448,8 +493,11 @@ def build_tasks(config, scope="pilot", offline=False):
                 }
                 tasks.append((key, snap, risk, spec))
                 metadata[key] = record
-                record = {**record, "status": "input_ready",
-                          "stage": "valuation"}
+                record = {
+                    **record,
+                    "status": "input_ready",
+                    "stage": "valuation",
+                }
             except (ValueError, KeyError) as exc:
                 record.update(status="excluded", reason=str(exc))
             ledger.append(record)
@@ -457,6 +505,13 @@ def build_tasks(config, scope="pilot", offline=False):
 
 
 def evaluate(config, scope, output, workers=1, verify=False, offline=False):
+    r"""Execute evaluate with explicit inputs.
+
+    >>> evaluate({}, 'full', None)
+    Traceback (most recent call last):
+    ...
+    KeyError: 'research'
+    """
     spec = config["research"]
     tasks, metadata, ledger, prices, calendar, rf, manifest = build_tasks(
         config, scope, offline
@@ -674,12 +729,14 @@ def evaluate(config, scope, output, workers=1, verify=False, offline=False):
             "so this is not a pristine unseen holdout or live test",
             "limitations": [
                 "Automated MD&A boundaries require manual sample review",
-                ("Finalized Compustat PIT with dated SEC field/complete "
-                 "snapshot fallbacks; operating leases removed from vendor "
-                 "debt and cash-flow D&A used"
-                 if spec.get("financial_source") == "wrds" else
-                 "Entity-wide standard XBRL tags only; custom/missing "
-                 "facts excluded"),
+                (
+                    "Finalized Compustat PIT with dated SEC field/complete "
+                    "snapshot fallbacks; operating leases removed from vendor "
+                    "debt and cash-flow D&A used"
+                    if spec.get("financial_source") == "wrds"
+                    else "Entity-wide standard XBRL tags only; custom/missing "
+                    "facts excluded"
+                ),
                 "Cash model changes forecasting/normalization, "
                 "not an isolated accrual coefficient",
                 "Baseline working-capital adapter uses "

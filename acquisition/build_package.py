@@ -32,8 +32,9 @@ def members(root=ROOT):
         {
             "project.py": root / "acquisition/project.py",
             "README.md": root / "acquisition/README.md",
-            ".env.example": root / ".env.example",
-            "requirements.txt": root / "requirements.txt",
+            ".env.example": root / "acquisition/.env.example",
+            "pyproject.toml": root / "pyproject.toml",
+            "uv.lock": root / "uv.lock",
             "config/project.toml": root / "config/project.toml",
         }
     )

@@ -1,0 +1,22 @@
+[project]
+name = "bbs-final-project"
+version = "0.2.0"
+description = "Reproducible dictionary-tone and modular DCF portfolio research"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+    "wrds==3.5.0",
+    "python-dotenv==1.2.4",
+    "requests==2.34.2",
+    "numpy==2.4.6",
+    "pandas==2.2.3",
+    "yfinance==1.8.0",
+    "matplotlib==3.11.2",
+    "beautifulsoup4==4.15.0",
+    "lxml==6.2.0",
+]
+
+[dependency-groups]
+dev = ["pytest==9.2.0", "flake8==7.5.0"]
+
+[tool.uv]
+package = false

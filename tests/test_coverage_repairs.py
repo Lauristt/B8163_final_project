@@ -18,8 +18,11 @@ def book(values, cik="0000000001", end="2022-12-31", annual=False):
     facts = {}
     for tag, value in values.items():
         row = {
-            "accn": "original", "filed": "2023-02-01", "form": "10-K",
-            "end": end, "val": value,
+            "accn": "original",
+            "filed": "2023-02-01",
+            "form": "10-K",
+            "end": end,
+            "val": value,
         }
         if annual:
             row["start"] = "2022-01-01"
@@ -40,11 +43,14 @@ def test_debt_interest_component_is_not_silently_total_interest():
 
 
 def test_pure_depreciation_components_exclude_custom_other_adjustments():
-    b = book({
-        "Depreciation": 120,
-        "AmortizationOfIntangibleAssets": 20,
-        "msft:DepreciationAmortizationAndOther": 999,
-    }, annual=True)
+    b = book(
+        {
+            "Depreciation": 120,
+            "AmortizationOfIntangibleAssets": 20,
+            "msft:DepreciationAmortizationAndOther": 999,
+        },
+        annual=True,
+    )
     assert b.flow("depreciation", "2022-12-31") == 140
     assert b.provenance[-1]["derived"] is True
 
@@ -57,27 +63,39 @@ def test_missing_amortization_does_not_become_zero():
 
 
 def test_cfo_components_reconstruct_total_including_discontinued():
-    b = book({
-        "NetCashProvidedByUsedInOperatingActivitiesContinuingOperations": 100,
-        "CashProvidedByUsedInOperatingActivitiesDiscontinuedOperations": -8,
-    }, annual=True)
+    b = book(
+        {
+            (
+                "NetCashProvidedByUsedInOperatingActivities"
+                "ContinuingOperations"
+            ): 100,
+            (
+                "CashProvidedByUsedInOperatingActivities"
+                "DiscontinuedOperations"
+            ): -8,
+        },
+        annual=True,
+    )
     assert b.flow("cfo", "2022-12-31") == 92
 
 
 def test_components_from_different_filings_are_not_combined():
-    b = book({"Depreciation": 120, "AmortizationOfIntangibleAssets": 20},
-             annual=True)
-    b.allowed.add("other")
-    b.data["AmortizationOfIntangibleAssets"]["units"]["USD"][0]["accn"] = (
-        "other"
+    b = book(
+        {"Depreciation": 120, "AmortizationOfIntangibleAssets": 20},
+        annual=True,
     )
+    b.allowed.add("other")
+    b.data["AmortizationOfIntangibleAssets"]["units"]["USD"][0][
+        "accn"
+    ] = "other"
     with pytest.raises(MissingFact, match="Incompatible"):
         b.flow("depreciation", "2022-12-31")
 
 
 def test_costco_reviewed_bank_borrowings_are_nonzero_and_scoped():
     values = {
-        "LongTermDebtNoncurrent": 500, "LongTermDebtCurrent": 100,
+        "LongTermDebtNoncurrent": 500,
+        "LongTermDebtCurrent": 100,
         "OtherShortTermBorrowings": 88,
     }
     b = book(values, cik="0000909832", end="2022-08-28")
@@ -90,21 +108,29 @@ def test_costco_reviewed_bank_borrowings_are_nonzero_and_scoped():
 def test_adobe_noncurrent_mapping_does_not_apply_to_other_issuers():
     values = {"LongTermDebt": 3629, "DebtCurrent": 500}
     assert book(values, "0000796343", "2022-12-02").debt("2022-12-02") == (
-        4129, 500
+        4129,
+        500,
     )
     with pytest.raises(MissingFact):
         book(values).debt("2022-12-31")
 
 
 def test_total_and_current_debt_do_not_require_redundant_noncurrent_tag():
-    b = book({"DebtLongtermAndShorttermCombinedAmount": 100,
-              "DebtCurrent": 20})
+    b = book(
+        {"DebtLongtermAndShorttermCombinedAmount": 100, "DebtCurrent": 20}
+    )
     assert b.debt("2022-12-31") == (100, 20)
 
 
 def test_conflicting_primary_fact_is_not_hidden_by_fallback():
-    b = book({"DepreciationAndAmortization": 120, "Depreciation": 100,
-              "AmortizationOfIntangibleAssets": 20}, annual=True)
+    b = book(
+        {
+            "DepreciationAndAmortization": 120,
+            "Depreciation": 100,
+            "AmortizationOfIntangibleAssets": 20,
+        },
+        annual=True,
+    )
     rows = b.data["DepreciationAndAmortization"]["units"]["USD"]
     rows.append({**rows[0], "val": 121})
     with pytest.raises(AmbiguousFact):
@@ -144,11 +170,13 @@ def test_page_break_item_reference_does_not_truncate_mda():
     # CMS FY2024 refers to Item 8—Notes across a page break inside MD&A.
     prose = "Revenue increased while operating costs remained stable. " * 70
     content = (
-        "<p>Item 7. Management’s Discussion and Analysis</p><p>" + prose
+        "<p>Item 7. Management’s Discussion and Analysis</p><p>"
+        + prose
         + "</p><p>For additional details, see</p><p>72</p>"
         "<p>Table of Contents</p><p>Item 8. Financial Statements and "
         "Supplementary Data—Notes to Consolidated Financial Statements.</p>"
-        "<p>Outlook</p><p>FURTHER OPERATING DISCUSSION</p><p>" + prose
+        "<p>Outlook</p><p>FURTHER OPERATING DISCUSSION</p><p>"
+        + prose
         + "</p><p>Item 7A. Quantitative and Qualitative Disclosures "
         "About Market Risk</p><p>OUTSIDE MDA</p>"
     ).encode()
@@ -157,15 +185,23 @@ def test_page_break_item_reference_does_not_truncate_mda():
     assert "OUTSIDE MDA" not in result["text"]
 
 
-@pytest.mark.parametrize("suffix", [
-    " (UNAUDITED)", " (“MD&A”)", " (in millions)",
-    " OF EXAMPLE COMPANY, INC. AND SUBSIDIARIES",
-])
+@pytest.mark.parametrize(
+    "suffix",
+    [
+        " (UNAUDITED)",
+        " (“MD&A”)",
+        " (in millions)",
+        " OF EXAMPLE COMPANY, INC. AND SUBSIDIARIES",
+    ],
+)
 def test_formal_heading_units_and_registrant_names(suffix):
     prose = "Revenue increased while operating costs remained stable. " * 70
     content = (
         "<p>Item 2. Management’s Discussion and Analysis of Financial "
-        "Condition and Results of Operations" + suffix + "</p><p>" + prose
+        "Condition and Results of Operations"
+        + suffix
+        + "</p><p>"
+        + prose
         + "</p><p>Item 3. Quantitative and Qualitative Disclosure About "
         "Market Risks (dollars in millions).</p><p>OUTSIDE MDA</p>"
     ).encode()
@@ -177,7 +213,8 @@ def test_formal_heading_units_and_registrant_names(suffix):
 def test_multiple_disjoint_standalone_sections_require_review():
     prose = "Revenue increased while operating costs remained stable. " * 70
     section = (
-        "<p>Management’s Discussion and Analysis</p><p>" + prose
+        "<p>Management’s Discussion and Analysis</p><p>"
+        + prose
         + "</p><p>Financial Statements</p>"
     )
     with pytest.raises(ValueError, match="Multiple standalone"):
@@ -187,7 +224,8 @@ def test_multiple_disjoint_standalone_sections_require_review():
 def test_standalone_mda_ends_before_reordered_risk_factors():
     prose = "Revenue increased while operating costs remained stable. " * 70
     content = (
-        "<p>Management’s Discussion and Analysis</p><p>" + prose
+        "<p>Management’s Discussion and Analysis</p><p>"
+        + prose
         + "</p><p>RISK FACTORS</p><p>UNRELATED RISK NARRATIVE</p>"
         "<p>Financial Statements and Supplementary Data</p>"
     ).encode()
@@ -198,16 +236,25 @@ def test_standalone_mda_ends_before_reordered_risk_factors():
 
 def test_historical_cik_excludes_future_entity_and_rejects_tied_links():
     base = {
-        "gvkey": "4503", "source": "CRSP/Compustat Merged",
+        "gvkey": "4503",
+        "source": "CRSP/Compustat Merged",
         "link_desc": "Valid CIK-GVKEY Link",
-        "sec_start_date": "1994-01-01", "link_start_date": "2007-01-01",
+        "sec_start_date": "1994-01-01",
+        "link_start_date": "2007-01-01",
         "link_end_date": "2026-07-10",
     }
-    rows = pd.DataFrame([
-        {**base, "cik": "0000034088"},
-        {**base, "cik": "0002115436", "source": "Compustat Company",
-         "sec_start_date": "2026-07-01", "link_start_date": "1950-01-01"},
-    ])
+    rows = pd.DataFrame(
+        [
+            {**base, "cik": "0000034088"},
+            {
+                **base,
+                "cik": "0002115436",
+                "source": "Compustat Company",
+                "sec_start_date": "2026-07-01",
+                "link_start_date": "1950-01-01",
+            },
+        ]
+    )
     assert historical_ciks(rows, "2024-12-31").cik.tolist() == ["0000034088"]
     conflicting = pd.concat([rows, pd.DataFrame([{**base, "cik": "other"}])])
     assert historical_ciks(conflicting, "2024-12-31").empty

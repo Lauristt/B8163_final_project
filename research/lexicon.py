@@ -11,6 +11,13 @@ from .text import dictionary
 
 
 def load_lexicon(config, offline=False):
+    r"""Execute load lexicon with explicit inputs.
+
+    >>> load_lexicon({})
+    Traceback (most recent call last):
+    ...
+    KeyError: 'historical_dictionary'
+    """
     definition = config["historical_dictionary"]
     path = (
         local_path(os.environ["LM_RESEARCH_DICTIONARY_PATH"])

@@ -11,6 +11,15 @@ from .config import write_json  # noqa: E402
 
 
 def plot_run(output, daily, spy, monthly, spec):
+    r"""Execute plot run with explicit inputs.
+
+    >>> from unittest.mock import patch
+    >>> with patch(__name__ + '.write_json', side_effect=OSError('read only')):
+    ...     plot_run(None, None, None, None, {})
+    Traceback (most recent call last):
+    ...
+    TypeError: unsupported operand type(s) for /: 'NoneType' and 'str'
+    """
     write_json(
         output / "visual_spec.json",
         {

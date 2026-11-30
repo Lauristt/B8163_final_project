@@ -21,10 +21,15 @@ SECTORS = {
 
 
 def holding_periods(signals, monthly, daily, market, spec):
-    """Distributions stay cash, matching the source simulation exactly.
+    r"""Distributions stay cash, matching the source simulation exactly.
 
     Period opens after entry-close costs; ends before next-close costs.
     Net position P&L includes borrowing but excludes trading/cash interest.
+
+    >>> holding_periods(None, None, pd.DataFrame(), {}, {})
+    Traceback (most recent call last):
+    ...
+    KeyError: "None of ['date'] are in the columns"
     """
     saved = daily.set_index("date")
     calendar = list(daily.date)
@@ -121,6 +126,14 @@ def holding_periods(signals, monthly, daily, market, spec):
 
 
 def concentration(holdings):
+    r"""Execute concentration with explicit inputs.
+
+    >>> holdings = pd.DataFrame({'execution': ['2021-02-01'] * 2,
+    ...     'sector': ['Tech', 'Tech'], 'target_weight': [.75, -.25]})
+    >>> sectors, metrics = concentration(holdings)
+    >>> sectors.net_weight_nav.tolist(), metrics.effective_sectors.tolist()
+    ([0.5], [1.0])
+    """
     result = []
     for day, group in holdings.groupby("execution"):
         for sector, selected in group.groupby("sector"):
@@ -167,7 +180,13 @@ def concentration(holdings):
 
 
 def drawdown_episodes(frame, label):
-    """Episodes include initial NAV=1 and unrecovered end-of-sample spells."""
+    r"""Episodes include initial NAV=1 and unrecovered end-of-sample spells.
+
+    >>> frame = pd.DataFrame({'date': ['a', 'b'], 'nav': [.8, 1.]})
+    >>> result = drawdown_episodes(frame, 'test')[0]
+    >>> round(result['max_drawdown'], 8), result['recovered']
+    (-0.2, True)
+    """
     peak, peak_day, trough, trough_day = 1.0, "initial", 1.0, "initial"
     active, underwater, rows = False, 0, []
     for r in frame.itertuples():

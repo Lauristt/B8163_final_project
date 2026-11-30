@@ -12,6 +12,18 @@ from .valuation import run_tasks
 
 
 def replay_run(path, workers=2, verify=True):
+    r"""Execute replay run with explicit inputs.
+
+    >>> import tempfile
+    >>> from pathlib import Path
+    >>> with tempfile.TemporaryDirectory() as folder:
+    ...     p = Path(folder)
+    ...     try:
+    ...         replay_run(p)
+    ...     except FileNotFoundError:
+    ...         print('Missing frozen inputs')
+    Missing frozen inputs
+    """
     inputs = json.loads((path / "inputs.json").read_text())
     expected = json.loads((path / "valuations.json").read_text())
     spec = inputs["config"]["research"]

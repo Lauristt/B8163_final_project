@@ -12,6 +12,12 @@ import pandas as pd
 
 
 def rebalance(positions, cash, targets, rate):
+    r"""Execute rebalance with explicit inputs.
+
+    >>> positions, cash, fee, trades = rebalance({}, 1, {1: .75, 2: -.25}, 0)
+    >>> positions, cash, fee
+    ({1: 0.75, 2: -0.25}, 0.5, 0.0)
+    """
     if (
         any(not math.isfinite(w) for w in targets.values())
         or sum(abs(w) for w in targets.values()) > 1 + 1e-12
@@ -45,6 +51,14 @@ def rebalance(positions, cash, targets, rate):
 
 
 def simulate(calendar, market, schedules, rf, period, spec):
+    r"""Execute simulate with explicit inputs.
+
+    >>> simulate(['2021-01-04'], {}, {}, {},
+    ...          {'start': '2021-01-04', 'end': '2021-01-04'}, {'cost_bps': 0})
+    Traceback (most recent call last):
+    ...
+    ValueError: Missing cash return 2021-01-04
+    """
     positions, cash, previous_nav = {}, 1.0, 1.0
     rows, trades, events = [], [], []
     previous_day = None

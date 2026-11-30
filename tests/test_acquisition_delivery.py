@@ -14,16 +14,25 @@ from acquisition.build_package import build
 
 def test_default_entrypoint_runs_all_stages_in_order():
     order = []
-    with patch.object(
-        cli,
-        "prepare_market",
-        side_effect=lambda *a, **k: order.append("market"),
-    ), patch.object(
-        cli, "acquire", side_effect=lambda *a, **k: order.append("financials")
-    ), patch.object(
-        cli, "external", side_effect=lambda *a, **k: order.append("external")
-    ), patch.object(
-        cli, "pull_sec", side_effect=lambda *a, **k: order.append("sec")
+    with (
+        patch.object(
+            cli,
+            "prepare_market",
+            side_effect=lambda *a, **k: order.append("market"),
+        ),
+        patch.object(
+            cli,
+            "acquire",
+            side_effect=lambda *a, **k: order.append("financials"),
+        ),
+        patch.object(
+            cli,
+            "external",
+            side_effect=lambda *a, **k: order.append("external"),
+        ),
+        patch.object(
+            cli, "pull_sec", side_effect=lambda *a, **k: order.append("sec")
+        ),
     ):
         assert cli.main([]) == 0
     assert order == ["market", "financials", "external", "sec"]
@@ -71,3 +80,27 @@ def test_all_published_figures_match_manifest():
         assert (
             hashlib.sha256((root / name).read_bytes()).hexdigest() == expected
         )
+
+
+def test_sec_denial_stops_bulk_pull_and_records_failure(tmp_path):
+    import pytest
+
+    with (
+        patch.object(cli, "SecClient") as client,
+        patch.object(
+            cli.json,
+            "loads",
+            return_value=[
+                {"url": "https://data.sec.gov/a", "relative": "a"},
+                {"url": "https://data.sec.gov/b", "relative": "b"},
+            ],
+        ),
+        patch.object(cli, "data_root", return_value=tmp_path),
+        patch.object(cli, "write_json") as report,
+    ):
+        client.return_value.get.side_effect = PermissionError("SEC 403")
+        with pytest.raises(PermissionError, match="SEC 403"):
+            cli.pull_sec({}, "manifest")
+        assert client.return_value.get.call_count == 1
+        assert client.return_value.close.call_count == 1
+        assert len(report.call_args.args[1]["failures"]) == 1

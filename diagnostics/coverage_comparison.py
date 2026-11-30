@@ -18,10 +18,32 @@ from .coverage_inspection import financial_pass
 
 
 def read(path):
+    r"""Execute read with explicit inputs.
+
+    >>> import tempfile
+    >>> from pathlib import Path
+    >>> with tempfile.TemporaryDirectory() as folder:
+    ...     p = Path(folder)/'x.json'
+    ...     _ = p.write_text('[1]')
+    ...     read(p)
+    [1]
+    """
     return json.loads(path.read_text())
 
 
 def describe(run):
+    r"""Execute describe with explicit inputs.
+
+    >>> import tempfile
+    >>> from pathlib import Path
+    >>> with tempfile.TemporaryDirectory() as folder:
+    ...     p = Path(folder)
+    ...     try:
+    ...         describe(p)
+    ...     except FileNotFoundError:
+    ...         print('Source artifacts are required')
+    Source artifacts are required
+    """
     manifest = read(run / "manifest.json")
     ledger = read(run / "coverage.json")
     values = read(run / "valuations.json")
@@ -34,7 +56,8 @@ def describe(run):
         identities[cik] = prepared["company"]["gvkey"]
         for event in prepared["events"]:
             ready = (
-                event["stage"] != "financial" if "stage" in event
+                event["stage"] != "financial"
+                if "stage" in event
                 else financial_pass(event)
             )
             if ready:
@@ -72,7 +95,18 @@ def describe(run):
 
 
 def audit_facts(run):
-    """Check each used fact against the original event's availability."""
+    r"""Check each used fact against the original event's availability.
+
+    >>> import tempfile
+    >>> from pathlib import Path
+    >>> with tempfile.TemporaryDirectory() as folder:
+    ...     p = Path(folder)
+    ...     try:
+    ...         audit_facts(p)
+    ...     except FileNotFoundError:
+    ...         print('Source artifacts are required')
+    Source artifacts are required
+    """
     inputs = read(run / "inputs.json")
     manifest = read(run / "manifest.json")
     spec = inputs["config"]["research"]
@@ -113,11 +147,27 @@ def audit_facts(run):
                 checks += 1
     finally:
         with_client.close()
-    return {"status": "passed", "fact_availability_checks": checks,
-            "valuation_inputs": len(inputs["tasks"]), "network_requests": 0}
+    return {
+        "status": "passed",
+        "fact_availability_checks": checks,
+        "valuation_inputs": len(inputs["tasks"]),
+        "network_requests": 0,
+    }
 
 
 def audit_orders(run):
+    r"""Execute audit orders with explicit inputs.
+
+    >>> import tempfile
+    >>> from pathlib import Path
+    >>> with tempfile.TemporaryDirectory() as folder:
+    ...     p = Path(folder)
+    ...     try:
+    ...         audit_orders(p)
+    ...     except FileNotFoundError:
+    ...         print('Source artifacts are required')
+    Source artifacts are required
+    """
     inputs = read(run / "inputs.json")
     spec = inputs["config"]["research"]
     timeline = read(run / "return_timeline.json")
@@ -151,50 +201,82 @@ def audit_orders(run):
 
 
 def compare(before, after):
+    r"""Execute compare with explicit inputs.
+
+    >>> import tempfile
+    >>> from pathlib import Path
+    >>> with tempfile.TemporaryDirectory() as folder:
+    ...     p = Path(folder)
+    ...     try:
+    ...         compare(p, p)
+    ...     except FileNotFoundError:
+    ...         print('Source artifacts are required')
+    Source artifacts are required
+    """
     old, old_rows, old_good = describe(before)
     new, new_rows, new_good = describe(after)
     old_manifest = read(before / "manifest.json")
     new_manifest = read(after / "manifest.json")
     unchanged_sources = {}
     for name in (
-        "prices_full", "index", "rf", "membership", "links", "sectors",
-        "names", "companies",
+        "prices_full",
+        "index",
+        "rf",
+        "membership",
+        "links",
+        "sectors",
+        "names",
+        "companies",
     ):
         path = f"wrds/{name}.csv.gz.meta.json"
-        unchanged_sources[name] = (
-            old_manifest["source_hashes"].get(path)
-            == new_manifest["source_hashes"].get(path)
-        )
-    assert read(before / "inputs.json")["config"] == read(
-        after / "inputs.json"
-    )["config"], "Economic specification changed"
+        unchanged_sources[name] = old_manifest["source_hashes"].get(
+            path
+        ) == new_manifest["source_hashes"].get(path)
+    assert (
+        read(before / "inputs.json")["config"]
+        == read(after / "inputs.json")["config"]
+    ), "Economic specification changed"
     old_ids = {old_rows[k]["gvkey"] for k in old_good}
     new_ids = {new_rows[k]["gvkey"] for k in new_good}
     added, lost = new_ids - old_ids, old_ids - new_ids
-    added_names = sorted({
-        r["ticker"] for k, r in new_rows.items()
-        if k in new_good and r["gvkey"] in added
-    })
-    lost_names = sorted({
-        r["ticker"] for k, r in old_rows.items()
-        if k in old_good and r["gvkey"] in lost
-    })
+    added_names = sorted(
+        {
+            r["ticker"]
+            for k, r in new_rows.items()
+            if k in new_good and r["gvkey"] in added
+        }
+    )
+    lost_names = sorted(
+        {
+            r["ticker"]
+            for k, r in old_rows.items()
+            if k in old_good and r["gvkey"] in lost
+        }
+    )
     losses = Counter(
-        new_rows.get(k, {}).get("reason", "Changed universe or DCF failure")
-        .split(" at ")[0] for k in old_good - new_good
+        new_rows.get(k, {})
+        .get("reason", "Changed universe or DCF failure")
+        .split(" at ")[0]
+        for k in old_good - new_good
     )
     recoveries = Counter(
-        old_rows.get(k, {}).get("reason", "New universe observation")
-        .split(" at ")[0] for k in new_good - old_good
+        old_rows.get(k, {})
+        .get("reason", "New universe observation")
+        .split(" at ")[0]
+        for k in new_good - old_good
     )
     remaining = Counter(
         r.get("reason", "Unspecified").split(" at ")[0]
-        for k, r in new_rows.items() if k not in new_good
+        for k, r in new_rows.items()
+        if k not in new_good
     )
     result = {
-        "before": old, "after": new, "economic_specification_unchanged": True,
+        "before": old,
+        "after": new,
+        "economic_specification_unchanged": True,
         "original_wrds_sources_unchanged": unchanged_sources,
-        "added_issuers": added_names, "lost_issuers": lost_names,
+        "added_issuers": added_names,
+        "lost_issuers": lost_names,
         "added_monthly_valid_keys": len(new_good - old_good),
         "lost_monthly_valid_keys": len(old_good - new_good),
         "lost_monthly_reasons": dict(losses.most_common()),
@@ -214,13 +296,27 @@ def compare(before, after):
 
 
 def main():
+    r"""Execute main with explicit inputs.
+
+    >>> import contextlib, io
+    >>> from unittest.mock import patch
+    >>> with patch('sys.argv', ['project', '--help']), \
+    ...      contextlib.redirect_stdout(io.StringIO()):
+    ...     main()
+    Traceback (most recent call last):
+    ...
+    SystemExit: 0
+    """
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--before", required=True)
     parser.add_argument("--after", required=True)
     args = parser.parse_args()
     settings()
-    print(json.dumps(compare(local_path(args.before), local_path(args.after)),
-                     indent=2))
+    print(
+        json.dumps(
+            compare(local_path(args.before), local_path(args.after)), indent=2
+        )
+    )
 
 
 if __name__ == "__main__":

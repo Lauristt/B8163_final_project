@@ -12,6 +12,13 @@ from .text import tone
 
 
 def audit_prepared(config, selected, output, prepared_dir):
+    r"""Execute audit prepared with explicit inputs.
+
+    >>> audit_prepared({}, None, None, None)
+    Traceback (most recent call last):
+    ...
+    KeyError: 'historical_dictionary'
+    """
     lexicon, _ = load_lexicon(config, offline=True)
     reports, issues, text_rows, previews = [], Counter(), [], []
     financial_failures = Counter()

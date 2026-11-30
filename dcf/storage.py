@@ -8,7 +8,6 @@ import tempfile
 
 from .models import company_from_dict
 
-
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -30,13 +29,14 @@ def write_json(path, value):
         ...
     ValueError: Out of range float values are not JSON compliant: nan
     """
-    content = json.dumps(value, indent=2, allow_nan=False) + '\n'
+    content = json.dumps(value, indent=2, allow_nan=False) + "\n"
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = None
     try:
-        with tempfile.NamedTemporaryFile('w', encoding='utf-8',
-                                         dir=path.parent, delete=False) as f:
+        with tempfile.NamedTemporaryFile(
+            "w", encoding="utf-8", dir=path.parent, delete=False
+        ) as f:
             temporary = Path(f.name)
             f.write(content)
         os.replace(temporary, path)
@@ -56,8 +56,10 @@ def save_inputs(path, companies):
     ...     load_inputs(path) == demo_companies()
     True
     """
-    write_json(path, {'schema_version': 1,
-                      'companies': [asdict(c) for c in companies]})
+    write_json(
+        path,
+        {"schema_version": 1, "companies": [asdict(c) for c in companies]},
+    )
 
 
 def load_inputs(path):
@@ -73,6 +75,6 @@ def load_inputs(path):
     ValueError: Unsupported DCF input schema
     """
     value = json.loads(Path(path).read_text())
-    if value.get('schema_version') != 1:
-        raise ValueError('Unsupported DCF input schema')
-    return tuple(company_from_dict(c) for c in value['companies'])
+    if value.get("schema_version") != 1:
+        raise ValueError("Unsupported DCF input schema")
+    return tuple(company_from_dict(c) for c in value["companies"])

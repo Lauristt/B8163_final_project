@@ -3,6 +3,9 @@
 import argparse
 import json
 import sys
+from pathlib import Path
+
+from dotenv import load_dotenv
 
 from research.config import ROOT, data_root, settings, write_json
 from research.market import prepare_market, load_frame
@@ -33,6 +36,11 @@ def pull_sec(config, mode):
                 try:
                     client.get(entry["url"], entry["relative"])
                     completed += 1
+                except PermissionError:
+                    failures.append(
+                        {"error": "SEC access denied; see console"}
+                    )
+                    raise
                 except Exception as exc:
                     failures.append(
                         {"relative": entry["relative"], "error": str(exc)}
@@ -50,6 +58,9 @@ def pull_sec(config, mode):
                     filings, _ = client.issuer(
                         cik, spec["warmup_start"], spec["end"]
                     )
+                except PermissionError:
+                    failures.append({"cik": cik, "error": "SEC access denied"})
+                    raise
                 except Exception as exc:
                     failures.append({"cik": cik, "error": str(exc)})
                     continue
@@ -57,6 +68,11 @@ def pull_sec(config, mode):
                     try:
                         client.document(filing)
                         completed += 1
+                    except PermissionError:
+                        failures.append(
+                            {"cik": cik, "error": "SEC access denied"}
+                        )
+                        raise
                     except Exception as exc:
                         failures.append(
                             {
@@ -113,6 +129,7 @@ def main(argv=None):
     parser.add_argument("--include-diagnostics", action="store_true")
     parser.add_argument("--include-pilot", action="store_true")
     args = parser.parse_args(argv)
+    load_dotenv(Path(__file__).parent / ".env", override=False)
     config = settings()
     if args.plan:
         requests = json.loads(

@@ -32,16 +32,35 @@ joint portfolio; open `analytics/results/joint-75-25/index.html` locally.
 Use Python 3.11 and run these commands from your checkout:
 
 ```sh
-python3.11 -m venv .venv
+uv sync --locked
 source .venv/bin/activate
-python -m pip install -r requirements.txt
 cp .env.example .env
 ```
 
-On Windows, use `py -3.11 -m venv .venv`, activate with
+On Windows, run the same `uv sync --locked`, activate with
 `.venv\Scripts\Activate.ps1`, and copy `.env.example` to `.env`.
 No checked-in source requires a particular username or local directory.
 Relative configured paths resolve from the location of `project.py`.
+
+## Run the current pipeline
+
+After dependency installation and private credential setup:
+
+```sh
+python project.py
+```
+
+This acquires/prepares/values the full universe if the configured frozen source
+run is absent, then constructs the 75/25 joint portfolio, builds analytics and
+publishes PNG/SVG/PDF figures to `reports/latest`. Existing frozen source inputs
+are reused. Each portfolio/analytics run gets a new directory; see
+`outputs/latest_run.json` for locations. A fresh checkout requires WRDS dataset
+entitlements, network access and disk space for filings. It does not ship data.
+
+The source run and optional replacement price file are configured in
+`config/project.toml`, under `[workflow]`. See the
+[DCF provider and price contract](docs/DCF_INTERFACE.md) to replace the valuation
+model without editing selection, accounting or analytics.
 
 ## Run the DCF baseline
 
@@ -140,26 +159,14 @@ to a relative/absolute tolerance of `1e-12`, without network requests.
 ## Personal credentials
 
 Each collaborator needs their own WRDS account and dataset entitlements.
-Set `WRDS_USERNAME` in their local `.env`. Store the password in their own
-PostgreSQL password file, outside the repository. On macOS/Linux this is
-`~/.pgpass`, with permissions `chmod 600 ~/.pgpass` (read-only `400` also works).
-On Windows the default is `%APPDATA%\postgresql\pgpass.conf`.
-The `PGPASSFILE` environment variable can select another private password file.
+Set `WRDS_USERNAME` and `WRDS_PASSWORD` in their private `.env`; approve Duo
+when requested. Existing personal PostgreSQL password files still work when
+`WRDS_PASSWORD` is blank. No secrets are distributed.
 
-The password-file entry has this format; replace the placeholders locally:
-
-```text
-wrds-pgdata.wharton.upenn.edu:9737:wrds:YOUR_WRDS_USERNAME:YOUR_WRDS_PASSWORD
-```
-
-Escape literal colons and backslashes in password-file values with a backslash.
-The [WRDS Python package](https://github.com/wharton/wrds) uses this connection
-mechanism. Approve your own Duo request when required. If the saved login fails,
-the WRDS SDK can prompt in your terminal; do not paste passwords into chat or Git.
-
-Set `SEC_USER_AGENT` to a project name and your own contact email in `.env`,
-for example `B8163 research your.name@university.edu`.
-Keep the example configuration free of personal values.
+The research/acquisition SEC client identifies itself with this public project's
+GitHub URL by default. SEC rejected that generic identification in our live
+check (403), while the private contact identification succeeded (200). For a
+fresh download, set `SEC_USER_AGENT` to your project and contact email if needed. The older `--check-sec` email-based access probe needs that override.
 
 ## Verify data access
 
@@ -195,7 +202,7 @@ not complete research-sample coverage or point-in-time correctness.
   process isolation, output and plotting modules.
 - `research/`: dated market data, SEC acquisition, sentence comparisons,
   historical financial inputs, DCF extensions, backtests and figures.
-- `dcf_example/`: original, unchanged lecture 10 notebook and slides.
+- `official_guidance/dcf_example/`: original, unchanged lecture 10 notebook and slides.
 - `docs/ENGINEERING.md`: engineering scope and data contracts.
 - `data/`, `outputs/`, `.venv/`, `.env`: local only, ignored by Git.
 
@@ -206,14 +213,17 @@ and configuration; collaborators retrieve inputs with their own access.
 ## Developer checks
 
 ```sh
-python -m pip install -r requirements-dev.txt
-python -m pytest tests --doctest-modules dcf project.py -q
-python -m flake8 project.py dcf research tests
+uv sync --locked
+python -m pytest tests --doctest-modules dcf research analytics acquisition diagnostics project.py workflow.py -q
+python -m flake8 project.py workflow.py dcf research analytics acquisition diagnostics tests
 ```
 
-`requirements.in` lists direct runtime dependencies. `requirements.txt` locks
-the dependency resolution for Python 3.11 across supported platforms. Change
-the lock deliberately when upgrading packages.
+`pyproject.toml` declares runtime and development dependencies; `uv.lock` pins
+resolution. Every named application function has a collected doctest, enforced
+by an AST coverage test. Unit tests supplement those examples. Tests never
+require live WRDS credentials; a full fresh acquisition does.
+The inactive `.github/checks.yml.example` contains the corresponding Actions
+workflow. Activating it requires GitHub authorization with `workflow` scope.
 
 ## Shared figures and acquisition delivery
 

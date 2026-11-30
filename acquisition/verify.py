@@ -13,6 +13,10 @@ MODULES = (
     "acquisition.cli",
     "acquisition.external",
     "acquisition.diagnostics",
+    "research.config",
+    "research.market",
+    "research.compustat",
+    "research.sec",
 )
 
 

@@ -7,6 +7,12 @@ import pandas as pd
 
 
 def eligible_on(acceptance, calendar, lag=2):
+    r"""Execute eligible on with explicit inputs.
+
+    >>> eligible_on('2021-01-04T20:00:00Z',
+    ...             ['2021-01-04', '2021-01-05', '2021-01-06'])
+    '2021-01-06'
+    """
     accepted = pd.Timestamp(acceptance).tz_convert("America/New_York")
     date = accepted.strftime("%Y-%m-%d")
     index = np.searchsorted(calendar, date, side="right") + lag - 1
@@ -14,6 +20,11 @@ def eligible_on(acceptance, calendar, lag=2):
 
 
 def select_holdings(candidates, variant, spec):
+    r"""Execute select holdings with explicit inputs.
+
+    >>> select_holdings([], 'cash', {})
+    {}
+    """
     ordered = sorted(
         candidates,
         key=lambda r: (-r["variants"][variant]["upside"], r["permno"]),
@@ -33,7 +44,12 @@ def select_holdings(candidates, variant, spec):
 
 
 def rebalance_amounts(positions, cash, targets, cost_rate):
-    """Solve post-cost capital exactly; weights do not borrow to pay fees."""
+    r"""Solve post-cost capital exactly; weights do not borrow to pay fees.
+
+    >>> positions, cash, fee, trades = rebalance_amounts({}, 1, {1: 1}, 0)
+    >>> positions, cash, fee
+    ({1: 1}, 0, 0)
+    """
     if any(weight < 0 for weight in targets.values()):
         raise ValueError("Long-only accounting does not support short weights")
     wealth = cash + sum(positions.values())
@@ -73,10 +89,16 @@ def simulate(
     cost_bps=None,
     terminal_events=None,
 ):
-    """Returns accrue to OLD holdings before orders execute at today's close.
+    r"""Returns accrue to OLD holdings before orders execute at today's close.
 
     Missing held returns are fatal. Delisting proceeds become cash only after
     the documented terminal return. Unexecutable new buys leave cash slots.
+
+    >>> simulate(['2021-01-04'], {}, {}, {}, {},
+    ...          {'start': '2021-01-04', 'end': '2021-01-04', 'cost_bps': 0})
+    Traceback (most recent call last):
+    ...
+    ValueError: Missing cash return 2021-01-04
     """
     rate = (spec["cost_bps"] if cost_bps is None else cost_bps) / 10000
     terminal_events = terminal_events or set()
@@ -133,6 +155,13 @@ def simulate(
 
 
 def statistics(frame):
+    r"""Execute statistics with explicit inputs.
+
+    >>> statistics(pd.DataFrame())
+    Traceback (most recent call last):
+    ...
+    KeyError: 'return'
+    """
     ret = frame["return"].to_numpy()
     excess = ret - frame["rf"].to_numpy()
     years = len(ret) / 252
@@ -145,9 +174,9 @@ def statistics(frame):
         "total_return": float(nav[-1] - 1),
         "cagr": float(nav[-1] ** (1 / years) - 1),
         "volatility": float(vol),
-        "sharpe_excess": float(np.mean(excess) / ev * np.sqrt(252))
-        if ev
-        else None,
+        "sharpe_excess": (
+            float(np.mean(excess) / ev * np.sqrt(252)) if ev else None
+        ),
         "max_drawdown": float(np.min(nav / peaks - 1)),
         "annual_traded_notional": float(frame.turnover.sum() / years),
         "mean_cash_weight": float(frame.cash_weight.mean()),

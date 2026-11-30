@@ -8,8 +8,8 @@ implemented in `research/`; see [research methods](RESEARCH_METHODS.md).
 
 ## Source and preserved calculations
 
-Sources are the unchanged `dcf_example/DCF-lecture-10.ipynb` and
-`dcf_example/lecture_10_afa_solutions.pdf`.
+Sources are the unchanged `official_guidance/dcf_example/DCF-lecture-10.ipynb` and
+`official_guidance/dcf_example/lecture_10_afa_solutions.pdf`.
 
 The baseline computes mean historical financial-statement ratios to revenue,
 mean year-over-year revenue growth, five forecast years, and:

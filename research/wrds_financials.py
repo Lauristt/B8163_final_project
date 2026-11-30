@@ -14,14 +14,33 @@ class WrdsFinancials(FinancialProbe):
     def __init__(self, annual, quarterly, cutoff, bridge):
         # Final vendor statements only. Earnings-release partial records
         # do not displace the most recent finalized available statement.
-        annual = [r for r in annual if pd.notna(r["fdate"])
-                  and r["fdate"] <= cutoff]
-        quarterly = [r for r in quarterly if pd.notna(r["fdateq"])
-                     and r["fdateq"] <= cutoff]
+        r"""Execute init with explicit inputs.
+
+        >>> probe = WrdsFinancials([], [], '2021-01-01', None)
+        >>> probe.annual, probe.quarterly
+        ([], [])
+        """
+        annual = [
+            r for r in annual if pd.notna(r["fdate"]) and r["fdate"] <= cutoff
+        ]
+        quarterly = [
+            r
+            for r in quarterly
+            if pd.notna(r["fdateq"]) and r["fdateq"] <= cutoff
+        ]
         super().__init__(annual, quarterly, cutoff, bridge)
         self.bridge = bridge
 
     def read(self, row, field, annual=True):
+        r"""Execute read with explicit inputs.
+
+        >>> probe = WrdsFinancials([], [], '2021-01-01', None)
+        >>> row = {'datadate': '2020-12-31', 'curcd': 'USD',
+        ...        'pitdate1': '2021-01-01', 'pitdate2': None,
+        ...        'dp': 1, 'dpc': 7}
+        >>> probe.read(row, 'dp')
+        7.0
+        """
         if field == "dp":
             # DPC is the cash-flow-statement addback. DP can contain only
             # the income-statement portion (Apple is a verified example).
@@ -29,11 +48,15 @@ class WrdsFinancials(FinancialProbe):
         if field == "ch":
             try:
                 value, evidence = self.bridge("ch", row["datadate"], annual)
-                self.evidence.append({
-                    "field": "ch", "period": row["datadate"],
-                    "source": "sec_cash_preferred", "value_millions": value,
-                    **evidence,
-                })
+                self.evidence.append(
+                    {
+                        "field": "ch",
+                        "period": row["datadate"],
+                        "source": "sec_cash_preferred",
+                        "value_millions": value,
+                        **evidence,
+                    }
+                )
                 return value
             except ValueError:
                 return super().read(row, field, annual)
@@ -49,20 +72,27 @@ class WrdsFinancials(FinancialProbe):
         amount = row.get(column)
         lease_source = row
         if not finite(amount) and not annual:
-            candidates = [r for r in self.annual
-                          if r["datadate"] == row["datadate"]]
+            candidates = [
+                r for r in self.annual if r["datadate"] == row["datadate"]
+            ]
             if len(candidates) == 1:
                 amount = candidates[0].get(lease)
                 lease_source = candidates[0]
                 column = lease
-        evidence = {"source": "compustat_pit", "column": column,
-                    "pitdate1": lease_source["pitdate1"],
-                    "pitdate2": lease_source["pitdate2"]}
+        evidence = {
+            "source": "compustat_pit",
+            "column": column,
+            "pitdate1": lease_source["pitdate1"],
+            "pitdate2": lease_source["pitdate2"],
+        }
         if not finite(amount):
             try:
                 amount, evidence = self.bridge.tag(
-                    "OperatingLeaseLiabilityCurrent" if field == "dlc"
-                    else "OperatingLeaseLiabilityNoncurrent",
+                    (
+                        "OperatingLeaseLiabilityCurrent"
+                        if field == "dlc"
+                        else "OperatingLeaseLiabilityNoncurrent"
+                    ),
                     row["datadate"],
                 )
                 evidence["source"] = "sec_lease"
@@ -74,12 +104,16 @@ class WrdsFinancials(FinancialProbe):
                     debt, debt_proof = self.bridge(
                         field, row["datadate"], annual
                     )
-                    self.evidence.append({
-                        "field": field, "period": row["datadate"],
-                        "source": "sec_debt_reconciled",
-                        "value_millions": debt,
-                        "vendor_debt_millions": value, **debt_proof,
-                    })
+                    self.evidence.append(
+                        {
+                            "field": field,
+                            "period": row["datadate"],
+                            "source": "sec_debt_reconciled",
+                            "value_millions": debt,
+                            "vendor_debt_millions": value,
+                            **debt_proof,
+                        }
+                    )
                     return debt
                 except ValueError:
                     pass
@@ -99,23 +133,39 @@ class WrdsFinancials(FinancialProbe):
         if amount < 0 or amount > value + 0.01:
             self.failures.append("inconsistent_operating_lease_" + field)
             return None
-        self.evidence.append({
-            "field": "operating_lease_adjustment_" + field,
-            "period": row["datadate"], "value_millions": float(amount),
-            "reported_debt_millions": value,
-            "adjusted_debt_millions": max(0.0, value - amount), **evidence,
-        })
+        self.evidence.append(
+            {
+                "field": "operating_lease_adjustment_" + field,
+                "period": row["datadate"],
+                "value_millions": float(amount),
+                "reported_debt_millions": value,
+                "adjusted_debt_millions": max(0.0, value - amount),
+                **evidence,
+            }
+        )
         return max(0.0, value - amount)
 
     def claims(self, end):
+        r"""Execute claims with explicit inputs.
+
+        >>> probe = WrdsFinancials([], [], '2021-01-01', None)
+        >>> probe.claims('2020-12-31')
+        Traceback (most recent call last):
+        ...
+        ValueError: Ambiguous/missing period: 2020-12-31
+        """
         row = period_row(self.quarterly, end)
         result, missing = {}, []
         for name, column, tags in (
             ("preferred", "pstk", ["PreferredStockValue"]),
-            ("noncontrolling", "mibt", [
-                "MinorityInterest",
-                "RedeemableNoncontrollingInterestEquityCarryingAmount",
-            ]),
+            (
+                "noncontrolling",
+                "mibt",
+                [
+                    "MinorityInterest",
+                    "RedeemableNoncontrollingInterestEquityCarryingAmount",
+                ],
+            ),
         ):
             value = row.get(column + "q")
             source = row
@@ -125,22 +175,32 @@ class WrdsFinancials(FinancialProbe):
                     value, source = aa[0].get(column), aa[0]
             if finite(value):
                 result[name] = float(value) * 1e6
-                self.evidence.append({
-                    "field": name, "period": end, "source": "compustat_pit",
-                    "column": column, "value_millions": float(value),
-                    "pitdate1": source["pitdate1"],
-                    "pitdate2": source["pitdate2"],
-                })
+                self.evidence.append(
+                    {
+                        "field": name,
+                        "period": end,
+                        "source": "compustat_pit",
+                        "column": column,
+                        "value_millions": float(value),
+                        "pitdate1": source["pitdate1"],
+                        "pitdate2": source["pitdate2"],
+                    }
+                )
                 continue
             found = []
             for tag in tags:
                 try:
                     amount, evidence = self.bridge.tag(tag, end)
                     found.append(amount * 1e6)
-                    self.evidence.append({
-                        "field": name, "period": end, "source": "sec_claim",
-                        "value_millions": amount, **evidence,
-                    })
+                    self.evidence.append(
+                        {
+                            "field": name,
+                            "period": end,
+                            "source": "sec_claim",
+                            "value_millions": amount,
+                            **evidence,
+                        }
+                    )
                 except ValueError:
                     pass
             if found:
@@ -152,27 +212,40 @@ class WrdsFinancials(FinancialProbe):
         return result, missing
 
     def snapshot(self):
+        r"""Execute snapshot with explicit inputs.
+
+        >>> probe = WrdsFinancials([], [], '2021-01-01', None)
+        >>> try:
+        ...     probe.snapshot()
+        ... except ValueError as exc:
+        ...     print('annual_history_lt4' in str(exc))
+        True
+        """
         result = self.inspect()
         if not result["ready"]:
             raise ValueError("; ".join(result["failures"]))
         rows = result["history_millions"]
         latest = result["latest_millions"]
 
-        def debt(row):
-            return (row["dlc"] + row["dltt"]) * 1e6
-
-        def nwc(row):
-            return (row["act"] - row["ch"] - row["lct"] + row["dlc"]) * 1e6
-
         history = []
-        fields = {"revenue": "sale", "ebit": "oiadp", "net_income": "ni",
-                  "tax": "txt", "cfo": "oancf", "capex": "capx",
-                  "depreciation": "dp", "interest": "xint", "assets": "at"}
+        fields = {
+            "revenue": "sale",
+            "ebit": "oiadp",
+            "net_income": "ni",
+            "tax": "txt",
+            "cfo": "oancf",
+            "capex": "capx",
+            "depreciation": "dp",
+            "interest": "xint",
+            "assets": "at",
+        }
         for previous, current in zip(rows, rows[1:]):
-            item = {name: current[column] * 1e6
-                    for name, column in fields.items()}
+            item = {
+                name: current[column] * 1e6 for name, column in fields.items()
+            }
             item.update(
-                period=current["period"], debt=debt(current),
+                period=current["period"],
+                debt=debt(current),
                 previous_debt=debt(previous),
                 working_capital_cashflow=nwc(previous) - nwc(current),
                 accrual_ratio=(current["ni"] - current["oancf"])
@@ -181,19 +254,25 @@ class WrdsFinancials(FinancialProbe):
             history.append(item)
         revenue = rows[-1]["sale"]
         if "current_ytd_revenue" in latest:
-            revenue += (latest["current_ytd_revenue"]
-                        - latest["prior_ytd_revenue"])
+            revenue += (
+                latest["current_ytd_revenue"] - latest["prior_ytd_revenue"]
+            )
         claims, absent_claims = self.claims(latest["period"])
         try:
             shares_date = self.bridge.period(latest["period"])
         except ValueError:
             shares_date = latest["period"]
         return {
-            "history": history, "revenue": revenue * 1e6,
+            "history": history,
+            "revenue": revenue * 1e6,
             "initial_growth": (rows[-1]["sale"] / rows[0]["sale"]) ** (1 / 3)
-            - 1, "debt": debt(latest), "cash": latest["ch"] * 1e6,
-            "shares": latest["csho"] * 1e6, "shares_date": shares_date,
-            "other_claims": sum(claims.values()), "claim_bridge": claims,
+            - 1,
+            "debt": debt(latest),
+            "cash": latest["ch"] * 1e6,
+            "shares": latest["csho"] * 1e6,
+            "shares_date": shares_date,
+            "other_claims": sum(claims.values()),
+            "claim_bridge": claims,
             "unidentified_claim_categories": absent_claims,
             "financial_source": "compustat_pit_final_sec_bridge",
             "financial_cutoff": self.cutoff,
@@ -203,3 +282,21 @@ class WrdsFinancials(FinancialProbe):
             "lease_policy": "exclude_operating_lease_liabilities_from_debt",
             "depreciation_policy": "cash_flow_statement_dpc_or_sec",
         }
+
+
+def debt(row):
+    r"""Execute debt with explicit inputs.
+
+    >>> debt({'dlc': 2, 'dltt': 3})
+    5000000.0
+    """
+    return (row["dlc"] + row["dltt"]) * 1e6
+
+
+def nwc(row):
+    r"""Execute nwc with explicit inputs.
+
+    >>> nwc({'act': 10, 'ch': 2, 'lct': 5, 'dlc': 1})
+    4000000.0
+    """
+    return (row["act"] - row["ch"] - row["lct"] + row["dlc"]) * 1e6
