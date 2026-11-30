@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+
+<html data-content_root="./" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>DCF — Signals to Portfolio</title>
+<script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+<!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+<noscript>
+<style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+</noscript>
+<!-- Loaded before other Sphinx assets -->
+<link href="_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet"/>
+<link href="_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet"/>
+<link href="_static/pygments.css?v=03e43079" rel="stylesheet" type="text/css"/>
+<link href="_static/styles/sphinx-book-theme.css?v=a3416100" rel="stylesheet" type="text/css"/>
+<link href="_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" rel="stylesheet" type="text/css"/>
+<link href="_static/copybutton.css?v=76b2166b" rel="stylesheet" type="text/css"/>
+<link href="_static/sphinx-design.min.css?v=6a604523" rel="stylesheet" type="text/css"/>
+<link href="_static/custom.css?v=1e83680c" rel="stylesheet" type="text/css"/>
+
+<!-- So that users can add custom icons -->
+<script defer="" src="_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+<!-- Pre-loaded scripts that we'll load fully later -->
+<link as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" rel="preload"/>
+<link as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" rel="preload"/>
+<script src="_static/documentation_options.js?v=b9472d72"></script>
+<script src="_static/doctools.js?v=fd6eb6e6"></script>
+<script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+<script src="_static/clipboard.min.js?v=a7894cd8"></script>
+<script src="_static/copybutton.js?v=f281be69"></script>
+<script src="_static/scripts/sphinx-book-theme.js?v=887ef09a"></script>
+<script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
+<script>DOCUMENTATION_OPTIONS.pagename = 'dcf';</script>
+<script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+
+<script src="_static/chartbook-freshness.js?v=8268199e"></script>
+<link href="_static/favicon.ico" rel="icon"/>
+<link href="genindex.html" rel="index" title="Index"/>
+<link href="search.html" rel="search" title="Search"/>
+<link href="strategy.html" rel="next" title="Strategy"/>
+<link href="tone.html" rel="prev" title="Tone"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<meta content="en" name="docsearch:language"/>
+<meta content="" name="docsearch:version"/>
+<script src="_static/searchtools.js"></script>
+<script src="_static/language_data.js"></script>
+<script src="searchindex.js"></script>
+<script defer="" src="_static/book.js"></script><meta content="B8163 webbook: data preparation, dictionary tone, modular DCF, strategy, backtest and analytics." name="description"/></head>
+<body data-default-mode="">
+<div class="skip-link d-print-none" id="pst-skip-link"><a href="#main-content">Skip to main content</a></div>
+<div id="pst-scroll-pixel-helper"></div>
+<button class="btn rounded-pill" id="pst-back-to-top" type="button">
+<i class="fa-solid fa-arrow-up"></i>Back to top</button>
+<dialog id="pst-search-dialog">
+<form action="search.html" class="bd-search d-flex align-items-center" method="get">
+<i class="fa-solid fa-magnifying-glass"></i>
+<input aria-label="Search this book..." autocapitalize="off" autocomplete="off" autocorrect="off" class="form-control" name="q" placeholder="Search this book..." spellcheck="false" type="search"/>
+<span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+</dialog>
+<div class="pst-async-banner-revealer d-none">
+<aside aria-label="Version warning" class="d-none d-print-none" id="bd-header-version-warning"></aside>
+</div>
+<header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none" id="pst-header">
+</header>
+<div class="bd-container">
+<div class="bd-container__inner bd-page-width">
+<dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+<div class="bd-sidebar-primary bd-sidebar" id="pst-primary-sidebar">
+<div class="sidebar-header-items sidebar-primary__section">
+</div>
+<div class="sidebar-primary-items__start sidebar-primary__section">
+<div class="sidebar-primary-item">
+<a class="navbar-brand logo" href="index.html"><span class="book-brand">B8163 / Research</span></a></div>
+<div class="sidebar-primary-item">
+<button aria-label="Search" class="btn search-button-field search-button__button pst-js-only" data-bs-placement="bottom" data-bs-toggle="tooltip" title="Search" type="button">
+<i class="fa-solid fa-magnifying-glass"></i>
+<span class="search-button__default-text">Search</span>
+<span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+<div class="sidebar-primary-item"><nav aria-label="Main" class="bd-links bd-docs-nav">
+<div class="bd-toc-item navbar-nav active">
+<ul class="nav bd-sidenav bd-sidenav__home-link">
+<li class="toctree-l1">
+<a class="reference internal" href="index.html">
+                    Signals to Portfolio
+                </a>
+</li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Research chapters</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="data_preparation.html">Data preparation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="tone.html">Tone</a></li>
+<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">DCF</a></li>
+<li class="toctree-l1"><a class="reference internal" href="strategy.html">Strategy</a></li>
+<li class="toctree-l1"><a class="reference internal" href="backtest.html">Backtest</a></li>
+<li class="toctree-l1"><a class="reference internal" href="analytics.html">Analytics</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Evidence and implementation</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="gallery.html">Chart gallery</a></li>
+<li class="toctree-l1"><a class="reference internal" href="source_inventory.html">Data inventory</a></li>
+<li class="toctree-l1"><a class="reference internal" href="procedure.html">Full procedure</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reproduce.html">Reproduce and publish</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dcf_interface.html">DCF price interface</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Pipeline Charts 📈</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="cb/charts.html">Chart List</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Pipeline Dataframes 📊</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/lauristt--b8163_webbook/figure_index.html">Published figure index</a></li>
+</ul>
+</div>
+</nav></div>
+<div class="sidebar-primary-item">
+
+</div>
+<div class="sidebar-primary-item">
+
+</div>
+</div>
+<div class="sidebar-primary-items__end sidebar-primary__section">
+<div class="sidebar-primary-item">
+<div class="flat" data-ea-manual="true" data-ea-publisher="readthedocs" data-ea-type="readthedocs-sidebar" id="ethical-ad-placement">
+</div></div>
+</div>
+</div>
+<main class="bd-main" id="main-content" role="main">
+<div class="sbt-scroll-pixel-helper"></div>
+<div class="bd-content">
+<div class="bd-article-container">
+<div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+<div class="header-article-items__start">
+<div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" data-bs-placement="bottom" data-bs-toggle="tooltip" title="Toggle primary sidebar">
+<span class="fa-solid fa-bars"></span>
+</button></div>
+</div>
+<div class="header-article-items__end">
+<div class="header-article-item">
+<div class="article-header-buttons">
+<div class="dropdown dropdown-download-buttons">
+<button aria-expanded="false" aria-label="Download this page" class="btn dropdown-toggle" data-bs-toggle="dropdown" type="button">
+<i class="fas fa-download"></i>
+</button>
+<ul class="dropdown-menu">
+<li><a class="btn btn-sm btn-download-source-button dropdown-item" data-bs-placement="left" data-bs-toggle="tooltip" href="_sources/dcf.md" target="_blank" title="Download source file">
+<span class="btn__icon-container">
+<i class="fas fa-file"></i>
+</span>
+<span class="btn__text-container">.md</span>
+</a>
+</li>
+<li>
+<button class="btn btn-sm btn-download-pdf-button dropdown-item" data-bs-placement="left" data-bs-toggle="tooltip" onclick="window.print()" title="Print to PDF">
+<span class="btn__icon-container">
+<i class="fas fa-file-pdf"></i>
+</span>
+<span class="btn__text-container">.pdf</span>
+</button>
+</li>
+</ul>
+</div>
+<button class="btn btn-sm btn-fullscreen-button" data-bs-placement="bottom" data-bs-toggle="tooltip" onclick="toggleFullScreen()" title="Fullscreen mode">
+<span class="btn__icon-container">
+<i class="fas fa-expand"></i>
+</span>
+</button>
+<div class="theme-switch-container dropdown pst-js-only" data-bs-placement="bottom" data-bs-toggle="tooltip" title="Color mode">
+<button aria-label="Color mode" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" data-bs-toggle="dropdown" type="button">
+<i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+<i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+<i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+</button>
+<ul class="dropdown-menu dropdown-menu-end">
+<li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto" type="button"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+<li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light" type="button"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+<li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark" type="button"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+</ul>
+</div>
+<button aria-label="Search" class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" data-bs-placement="bottom" data-bs-toggle="tooltip" title="Search" type="button">
+<i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm" data-bs-placement="bottom" data-bs-toggle="tooltip" title="Toggle secondary sidebar">
+<span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+</div>
+</div>
+</div>
+<div class="onlyprint" id="jb-print-docs-body">
+<h1>DCF</h1>
+<!-- Table of contents -->
+<div id="print-main-content">
+<div id="jb-print-toc">
+<div>
+<h2> Contents </h2>
+</div>
+<nav aria-label="Page">
+<ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-active-cash-flow-model">The active cash-flow model</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#discount-rate-and-equity-bridge">Discount rate and equity bridge</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#what-differs-from-the-classroom-example">What differs from the classroom example</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#an-independent-price-interface">An independent price interface</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#model-limits-that-remain">Model limits that remain</a></li>
+</ul>
+</nav>
+</div>
+</div>
+</div>
+<div id="searchbox"></div>
+<article class="bd-article">
+<section class="tex2jax_ignore mathjax_ignore" id="dcf">
+<h1>DCF<a class="headerlink" href="#dcf" title="Link to this heading">#</a></h1>
+<p class="chapter-deck">A deterministic mapping from a dated financial snapshot and market inputs to a per-share value.</p>
+<section id="the-active-cash-flow-model">
+<h2>The active cash-flow model<a class="headerlink" href="#the-active-cash-flow-model" title="Link to this heading">#</a></h2>
+<p>For each of the latest three admissible annual observations:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>annual FCFF = CFO + interest expense × (1 − 0.21) − capital expenditure
+cash margin = median(annual FCFF / annual revenue)
+</pre></div>
+</div>
+<p>CFO already incorporates operating working-capital movements. The active cash
+variant therefore does <strong>not</strong> add the separate NWC cash-flow adjustment again.
+Accruals <code class="docutils literal notranslate"><span class="pre">(net</span> <span class="pre">income</span> <span class="pre">−</span> <span class="pre">CFO)</span> <span class="pre">/</span> <span class="pre">average</span> <span class="pre">assets</span></code> are recorded as diagnostics;
+there is no additional accrual penalty or stock-selection threshold.</p>
+<p>Starting revenue is last fiscal-year revenue, updated by current YTD minus
+prior-year YTD when a compatible bridge exists. Initial growth is the three-year
+annual revenue CAGR, clipped to <strong>−5% to +20%</strong>. Five forecast growth rates move
+linearly from that initial rate to <strong>2.5%</strong> terminal growth. Revenue compounds
+at each rate; projected FCFF equals projected revenue times the fixed margin.
+<strong>Tone never changes this growth path.</strong></p>
+</section>
+<section id="discount-rate-and-equity-bridge">
+<h2>Discount rate and equity bridge<a class="headerlink" href="#discount-rate-and-equity-bridge" title="Link to this heading">#</a></h2>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>cost of equity = lagged 10-year Treasury yield + beta × 5%
+cost of debt = latest annual interest / average current-and-prior annual debt
+WACC = [market equity × cost of equity
+        + debt × cost of debt × (1 − 21%)] / (market equity + debt)
+
+terminal value = FCFF(year 5) × (1 + 2.5%) / (WACC − 2.5%)
+enterprise value = PV(five explicit FCFFs) + PV(terminal value)
+equity value = enterprise value − debt + cash − other disclosed claims
+DCF price = equity value / decision-date split-adjusted common shares
+upside = DCF price / decision market price − 1
+</pre></div>
+</div>
+<p>Beta uses up to 60 complete monthly excess-return observations against SPY,
+with at least 36 observations. DGS10 uses the latest valid observation strictly
+before the decision; daily Fama–French RF serves a different purpose in excess
+returns and cash accounting. WACC must exceed terminal growth. Negative
+calculated prices remain recorded but are excluded by portfolio selection.</p>
+</section>
+<section id="what-differs-from-the-classroom-example">
+<h2>What differs from the classroom example<a class="headerlink" href="#what-differs-from-the-classroom-example" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Component</p></th>
+<th class="head"><p>Lecture-compatible demonstration</p></th>
+<th class="head"><p>Active historical research model</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Financial data</p></td>
+<td><p>Current Yahoo inputs</p></td>
+<td><p>Dated Compustat PIT with SEC reconciliation</p></td>
+</tr>
+<tr class="row-odd"><td><p>Forecast cash flow</p></td>
+<td><p>Mean historical component ratios</p></td>
+<td><p>Median of three annual cash-FCFF margins</p></td>
+</tr>
+<tr class="row-even"><td><p>Growth</p></td>
+<td><p>Mean historical year-on-year growth</p></td>
+<td><p>Clipped three-year CAGR, fading to terminal growth</p></td>
+</tr>
+<tr class="row-odd"><td><p>Risk-free rate</p></td>
+<td><p>Fixed 4%</p></td>
+<td><p>Lagged historical DGS10</p></td>
+</tr>
+<tr class="row-even"><td><p>Terminal growth</p></td>
+<td><p>4%</p></td>
+<td><p>2.5%</p></td>
+</tr>
+<tr class="row-odd"><td><p>Beta / premium</p></td>
+<td><p>Daily benchmark calculation against <code class="docutils literal notranslate"><span class="pre">^GSPC</span></code></p></td>
+<td><p>Monthly SPY excess-return beta; fixed 5% premium</p></td>
+</tr>
+<tr class="row-even"><td><p>Claims and shares</p></td>
+<td><p>Lecture bridge</p></td>
+<td><p>Dated cash/debt/other claims and reconciled share basis</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The common core is discounted FCFF plus a perpetual terminal value, followed
+by an enterprise-to-equity bridge. The historical model is an adaptation of
+that framework, not identical classroom parameterization.</p>
+</section>
+<section id="an-independent-price-interface">
+<h2>An independent price interface<a class="headerlink" href="#an-independent-price-interface" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">dcf/historical.py</span></code> contains the pure historical estimation functions.
+A colleague may implement <code class="docutils literal notranslate"><span class="pre">price(snapshot,</span> <span class="pre">risk,</span> <span class="pre">spec)</span></code> or supply a versioned
+JSON/CSV price file keyed by <code class="docutils literal notranslate"><span class="pre">(decision,</span> <span class="pre">permno)</span></code>. Portfolio construction reads
+that price, calculates upside and applies its independent rules.</p>
+<p>The contract requires complete keys, an availability date no later than the
+decision, USD currency, the matching per-share date basis, a model identifier
+and explicit exclusions. It rejects duplicate or missing keys. The exporter
+stamps availability under the provider’s declared contract; it does not prove
+that a custom model avoided future information.</p>
+<p><a class="reference internal" href="dcf_interface.html"><span class="std std-doc">Read the complete interface and commands</span></a>.
+The refactor reproduced all <strong>15,490</strong> saved valuation records exactly.</p>
+</section>
+<section id="model-limits-that-remain">
+<h2>Model limits that remain<a class="headerlink" href="#model-limits-that-remain" title="Link to this heading">#</a></h2>
+<p>There is no beta shrinkage/floor, minimum WACC–growth spread beyond positivity,
+or economic cap on modeled upside. A fixed historical margin may extrapolate
+unusual cash flows; terminal values can dominate enterprise value. Numerical
+validity is not economic plausibility. The current strategy uses fixed
+thresholds, not a top-ten ranking of raw upside, but it still inherits these
+valuation errors. Improving those assumptions is a future model experiment,
+not part of this documented baseline.</p>
+<p>Source: <a class="reference external" href="https://github.com/Lauristt/B8163_final_project/blob/main/dcf/historical.py"><code class="docutils literal notranslate"><span class="pre">dcf/historical.py</span></code></a>,
+<a class="reference external" href="https://github.com/Lauristt/B8163_final_project/blob/main/dcf/interface.py"><code class="docutils literal notranslate"><span class="pre">dcf/interface.py</span></code></a>.
+<a class="reference internal" href="strategy.html"><span class="std std-doc">Continue to strategy</span></a>.</p>
+</section>
+</section>
+<div class="section ablog__blog_comments">
+</div>
+</article>
+<footer class="prev-next-footer d-print-none">
+<div class="prev-next-area">
+<a class="left-prev" href="tone.html" title="previous page">
+<i class="fa-solid fa-angle-left"></i>
+<div class="prev-next-info">
+<p class="prev-next-subtitle">previous</p>
+<p class="prev-next-title">Tone</p>
+</div>
+</a>
+<a class="right-next" href="strategy.html" title="next page">
+<div class="prev-next-info">
+<p class="prev-next-subtitle">next</p>
+<p class="prev-next-title">Strategy</p>
+</div>
+<i class="fa-solid fa-angle-right"></i>
+</a>
+</div>
+</footer>
+</div>
+<dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+<div class="bd-sidebar-secondary bd-toc" id="pst-secondary-sidebar"><div class="sidebar-secondary-items sidebar-secondary__inner">
+<div class="sidebar-secondary-item">
+<div class="page-toc tocsection onthispage">
+<i class="fa-solid fa-list"></i> Contents
+  </div>
+<nav class="bd-toc-nav page-toc">
+<ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-active-cash-flow-model">The active cash-flow model</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#discount-rate-and-equity-bridge">Discount rate and equity bridge</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#what-differs-from-the-classroom-example">What differs from the classroom example</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#an-independent-price-interface">An independent price interface</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#model-limits-that-remain">Model limits that remain</a></li>
+</ul>
+</nav></div>
+</div></div>
+</div>
+<footer class="bd-footer-content">
+<div class="bd-footer-content__inner container">
+<div class="footer-item">
+<p class="component-author">
+By B8163 Group 2
+</p>
+</div>
+<div class="footer-item">
+<p class="copyright">
+    
+      © Copyright 2026, B8163 Group 2.
+      <br/>
+</p>
+</div>
+<div class="footer-item">
+</div>
+<div class="footer-item">
+</div>
+</div>
+</footer>
+</main>
+</div>
+</div>
+<!-- Scripts loaded after <body> so the DOM is not blocked -->
+<script defer="" src="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
+<script defer="" src="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+<footer class="bd-footer">
+</footer>
+</body>
+</html>

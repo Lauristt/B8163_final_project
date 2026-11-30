@@ -2,3 +2,7 @@
 reports/latest/**/*.svg -whitespace
 reports/latest/** linguist-generated=true
 acquisition/sec_requests.json linguist-generated=true
+
+# ChartBook static delivery is regenerated from webbook sources.
+webpage/** linguist-generated=true
+webpage/** -whitespace

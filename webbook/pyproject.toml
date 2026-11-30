@@ -1,0 +1,9 @@
+[project]
+name = "bbs-research-webbook"
+version = "0.1.0"
+description = "ChartBook documentation for the B8163 research pipeline"
+requires-python = ">=3.11,<3.13"
+dependencies = ["chartbook==0.5.1", "beautifulsoup4==4.15.0"]
+
+[tool.uv]
+package = false

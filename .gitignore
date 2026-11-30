@@ -43,3 +43,12 @@ analytics/results/
 
 # Superseded local proposal drafts
 proposal_subject_to_edit/
+
+# ChartBook intermediate files; publishable HTML stays tracked
+webbook/site/
+webbook/chart_html/
+webbook/_build/
+webbook/_docs/
+webbook/_temp/
+webbook/index.json
+webbook/figure_index.csv

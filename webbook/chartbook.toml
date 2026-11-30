@@ -1,0 +1,94 @@
+[project]
+type = "pipeline"
+id = "lauristt/b8163_webbook"
+name = "Signals to Portfolio"
+description = "B8163 Group 2: data, dictionary tone, independent DCF and a 75/25 portfolio"
+maintainer = "B8163 Group 2"
+repo_url = "https://github.com/Lauristt/B8163_final_project"
+readme = "INTRO.md"
+site_dir = "site"
+requires_chartbook = "==0.5.1"
+enable_data_download = false
+site_url = "."
+
+[charts.comparison]
+name = "The portfolio in context"
+description = "Combined 75/25, standalone 100% gross sides and SPY wealth paths."
+path = "chart_html/comparison.html"
+docs = "Combined 75/25, standalone 100% gross sides and SPY wealth paths. Saved 2021-2025 course simulation; source: reports/latest/analytics/comparison.png."
+tags = ["B8163", "75-25", "Historical"]
+dataframe = "figure_index"
+
+[charts.long_only]
+name = "Standalone long portfolio"
+description = "100% gross long exposure using the qualifying long names."
+path = "chart_html/long_only.html"
+docs = "100% gross long exposure using the qualifying long names. Saved 2021-2025 course simulation; source: reports/latest/analytics/long_only.png."
+tags = ["B8163", "75-25", "Historical"]
+dataframe = "figure_index"
+
+[charts.short_only]
+name = "Standalone short portfolio"
+description = "100% gross short exposure, including assumed borrow costs."
+path = "chart_html/short_only.html"
+docs = "100% gross short exposure, including assumed borrow costs. Saved 2021-2025 course simulation; source: reports/latest/analytics/short_only.png."
+tags = ["B8163", "75-25", "Historical"]
+dataframe = "figure_index"
+
+[charts.drawdowns]
+name = "Drawdown paths"
+description = "Underwater paths include initial NAV=1 and unrecovered episodes."
+path = "chart_html/drawdowns.html"
+docs = "Underwater paths include initial NAV=1 and unrecovered episodes. Saved 2021-2025 course simulation; source: reports/latest/analytics/drawdowns.png."
+tags = ["B8163", "75-25", "Historical"]
+dataframe = "figure_index"
+
+[charts.sectors]
+name = "Average sector concentration"
+description = "Historical GICS sectors; average gross shares include absent months."
+path = "chart_html/sectors.html"
+docs = "Historical GICS sectors; average gross shares include absent months. Saved 2021-2025 course simulation; source: reports/latest/analytics/sector_concentration.png."
+tags = ["B8163", "75-25", "Historical"]
+dataframe = "figure_index"
+
+[charts.sector_time]
+name = "Concentration through time"
+description = "Largest formation-date sector share of absolute gross exposure."
+path = "chart_html/sector_time.html"
+docs = "Largest formation-date sector share of absolute gross exposure. Saved 2021-2025 course simulation; source: reports/latest/analytics/sector_concentration_time.png."
+tags = ["B8163", "75-25", "Historical"]
+dataframe = "figure_index"
+
+[charts.selection]
+name = "Monthly selection counts"
+description = "Counts follow the fixed rubrics; 75/25 describes capital, not counts."
+path = "chart_html/selection.html"
+docs = "Counts follow the fixed rubrics; 75/25 describes capital, not counts. Saved 2021-2025 course simulation; source: reports/latest/portfolio/selection_counts.png."
+tags = ["B8163", "75-25", "Historical"]
+dataframe = "figure_index"
+
+[charts.exposure]
+name = "Portfolio exposures"
+description = "Gross and net exposures drift between execution-close rebalances."
+path = "chart_html/exposure.html"
+docs = "Gross and net exposures drift between execution-close rebalances. Saved 2021-2025 course simulation; source: reports/latest/portfolio/exposures.png."
+tags = ["B8163", "75-25", "Historical"]
+dataframe = "figure_index"
+
+[charts.wealth]
+name = "Combined wealth"
+description = "The saved independent-signal portfolio and market context."
+path = "chart_html/wealth.html"
+docs = "The saved independent-signal portfolio and market context. Saved 2021-2025 course simulation; source: reports/latest/portfolio/cumulative_returns.png."
+tags = ["B8163", "75-25", "Historical"]
+dataframe = "figure_index"
+
+[dataframes.figure_index]
+name = "Published figure index"
+path = "figure_index.csv"
+date_col = ""
+sources = ["reports/latest/figure_manifest.json"]
+providers = ["B8163 Group 2"]
+license = "Project presentation metadata; underlying vendor data not distributed"
+restrictions = "Figure paths and checksums only; not numeric source observations"
+docs = "Inventory of published image and PDF files with their checksums. Charts link to this publication index; their underlying security-level numerical tables remain private in analytics/results and are described in the Analytics chapter."

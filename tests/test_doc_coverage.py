@@ -14,6 +14,7 @@ def test_every_application_function_has_doctests():
         "analytics",
         "acquisition",
         "diagnostics",
+        "webbook",
     ]:
         paths.extend((ROOT / folder).glob("*.py"))
     missing = []

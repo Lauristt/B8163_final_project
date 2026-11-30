@@ -1,0 +1,29 @@
+# Signals to Portfolio
+
+> A ChartBook pipeline, `lauristt/b8163_webbook`.
+
+What it says of itself: “B8163 Group 2: data, dictionary tone, independent DCF and a 75/25 portfolio”
+
+Each line links a page of this site, relative to this file, then gives the record's ID and, in quotation marks, what its owner wrote of it. Every record, with its fields, inputs and content hashes, is in [index.json](index.json).
+
+An ID is `pipeline:name` for a dataframe, `pipeline:chart/name` for a chart, `pipeline:model/name` for a model and `pipeline:file/name` for files. Inside that pipeline, an asset is named without the pipeline (`chartbook path name`, `chartbook path model/name`, `data.load("name")`, `assets.files("file/name")`); in another pipeline that declares it in `[dependencies]` and has pinned it, by the dependency's key, a colon and the name. Through a catalog that lists it: `data.load(pipeline="pipeline", dataframe="name", catalog_path="...")`.
+
+## Pipelines
+
+- [Signals to Portfolio](index.html): `lauristt/b8163_webbook`. “B8163 Group 2: data, dictionary tone, independent DCF and a 75/25 portfolio”
+
+## Dataframes
+
+- [Published figure index](cb/dataframes/lauristt--b8163_webbook/figure_index.html): `lauristt/b8163_webbook:figure_index`.
+
+## Charts
+
+- [The portfolio in context](cb/charts/lauristt--b8163_webbook.comparison.html): `lauristt/b8163_webbook:chart/comparison`. “Combined 75/25, standalone 100% gross sides and SPY wealth paths.”
+- [Drawdown paths](cb/charts/lauristt--b8163_webbook.drawdowns.html): `lauristt/b8163_webbook:chart/drawdowns`. “Underwater paths include initial NAV=1 and unrecovered episodes.”
+- [Portfolio exposures](cb/charts/lauristt--b8163_webbook.exposure.html): `lauristt/b8163_webbook:chart/exposure`. “Gross and net exposures drift between execution-close rebalances.”
+- [Standalone long portfolio](cb/charts/lauristt--b8163_webbook.long_only.html): `lauristt/b8163_webbook:chart/long_only`. “100% gross long exposure using the qualifying long names.”
+- [Concentration through time](cb/charts/lauristt--b8163_webbook.sector_time.html): `lauristt/b8163_webbook:chart/sector_time`. “Largest formation-date sector share of absolute gross exposure.”
+- [Average sector concentration](cb/charts/lauristt--b8163_webbook.sectors.html): `lauristt/b8163_webbook:chart/sectors`. “Historical GICS sectors; average gross shares include absent months.”
+- [Monthly selection counts](cb/charts/lauristt--b8163_webbook.selection.html): `lauristt/b8163_webbook:chart/selection`. “Counts follow the fixed rubrics; 75/25 describes capital, not counts.”
+- [Standalone short portfolio](cb/charts/lauristt--b8163_webbook.short_only.html): `lauristt/b8163_webbook:chart/short_only`. “100% gross short exposure, including assumed borrow costs.”
+- [Combined wealth](cb/charts/lauristt--b8163_webbook.wealth.html): `lauristt/b8163_webbook:chart/wealth`. “The saved independent-signal portfolio and market context.”

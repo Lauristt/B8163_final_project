@@ -232,3 +232,15 @@ and all monthly loss charts. The [acquisition source](acquisition/README.md)
 imports shared adapters; [local_data_pull.zip](local_data_pull.zip) is its
 standalone delivery with a `python project.py` entrypoint. Rebuild the ZIP
 with `python -m acquisition.build_package`. Raw data archives remain local.
+
+## Research webbook
+
+The [ChartBook website](webpage/index.html) explains data preparation, tone,
+DCF, strategy, backtesting and analytics, with the existing figures and full
+method appendices. Its static publish directory is **`webpage/`**; it has not
+been deployed. [Build and publishing instructions](webbook/README.md).
+
+```sh
+uv sync --project webbook --locked
+uv run --project webbook python webbook/build.py
+```

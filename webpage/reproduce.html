@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+
+<html data-content_root="./" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Reproduce and publish — Signals to Portfolio</title>
+<script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+<!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+<noscript>
+<style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+</noscript>
+<!-- Loaded before other Sphinx assets -->
+<link href="_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet"/>
+<link href="_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet"/>
+<link href="_static/pygments.css?v=03e43079" rel="stylesheet" type="text/css"/>
+<link href="_static/styles/sphinx-book-theme.css?v=a3416100" rel="stylesheet" type="text/css"/>
+<link href="_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" rel="stylesheet" type="text/css"/>
+<link href="_static/copybutton.css?v=76b2166b" rel="stylesheet" type="text/css"/>
+<link href="_static/sphinx-design.min.css?v=6a604523" rel="stylesheet" type="text/css"/>
+<link href="_static/custom.css?v=1e83680c" rel="stylesheet" type="text/css"/>
+
+<!-- So that users can add custom icons -->
+<script defer="" src="_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+<!-- Pre-loaded scripts that we'll load fully later -->
+<link as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" rel="preload"/>
+<link as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" rel="preload"/>
+<script src="_static/documentation_options.js?v=b9472d72"></script>
+<script src="_static/doctools.js?v=fd6eb6e6"></script>
+<script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+<script src="_static/clipboard.min.js?v=a7894cd8"></script>
+<script src="_static/copybutton.js?v=f281be69"></script>
+<script src="_static/scripts/sphinx-book-theme.js?v=887ef09a"></script>
+<script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
+<script>DOCUMENTATION_OPTIONS.pagename = 'reproduce';</script>
+<script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+
+<script src="_static/chartbook-freshness.js?v=8268199e"></script>
+<link href="_static/favicon.ico" rel="icon"/>
+<link href="genindex.html" rel="index" title="Index"/>
+<link href="search.html" rel="search" title="Search"/>
+<link href="dcf_interface.html" rel="next" title="Independent DCF prices"/>
+<link href="procedure.html" rel="prev" title="Full procedure"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<meta content="en" name="docsearch:language"/>
+<meta content="" name="docsearch:version"/>
+<script src="_static/searchtools.js"></script>
+<script src="_static/language_data.js"></script>
+<script src="searchindex.js"></script>
+<script defer="" src="_static/book.js"></script><meta content="B8163 webbook: data preparation, dictionary tone, modular DCF, strategy, backtest and analytics." name="description"/></head>
+<body data-default-mode="">
+<div class="skip-link d-print-none" id="pst-skip-link"><a href="#main-content">Skip to main content</a></div>
+<div id="pst-scroll-pixel-helper"></div>
+<button class="btn rounded-pill" id="pst-back-to-top" type="button">
+<i class="fa-solid fa-arrow-up"></i>Back to top</button>
+<dialog id="pst-search-dialog">
+<form action="search.html" class="bd-search d-flex align-items-center" method="get">
+<i class="fa-solid fa-magnifying-glass"></i>
+<input aria-label="Search this book..." autocapitalize="off" autocomplete="off" autocorrect="off" class="form-control" name="q" placeholder="Search this book..." spellcheck="false" type="search"/>
+<span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+</dialog>
+<div class="pst-async-banner-revealer d-none">
+<aside aria-label="Version warning" class="d-none d-print-none" id="bd-header-version-warning"></aside>
+</div>
+<header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none" id="pst-header">
+</header>
+<div class="bd-container">
+<div class="bd-container__inner bd-page-width">
+<dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+<div class="bd-sidebar-primary bd-sidebar" id="pst-primary-sidebar">
+<div class="sidebar-header-items sidebar-primary__section">
+</div>
+<div class="sidebar-primary-items__start sidebar-primary__section">
+<div class="sidebar-primary-item">
+<a class="navbar-brand logo" href="index.html"><span class="book-brand">B8163 / Research</span></a></div>
+<div class="sidebar-primary-item">
+<button aria-label="Search" class="btn search-button-field search-button__button pst-js-only" data-bs-placement="bottom" data-bs-toggle="tooltip" title="Search" type="button">
+<i class="fa-solid fa-magnifying-glass"></i>
+<span class="search-button__default-text">Search</span>
+<span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+<div class="sidebar-primary-item"><nav aria-label="Main" class="bd-links bd-docs-nav">
+<div class="bd-toc-item navbar-nav active">
+<ul class="nav bd-sidenav bd-sidenav__home-link">
+<li class="toctree-l1">
+<a class="reference internal" href="index.html">
+                    Signals to Portfolio
+                </a>
+</li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Research chapters</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="data_preparation.html">Data preparation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="tone.html">Tone</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dcf.html">DCF</a></li>
+<li class="toctree-l1"><a class="reference internal" href="strategy.html">Strategy</a></li>
+<li class="toctree-l1"><a class="reference internal" href="backtest.html">Backtest</a></li>
+<li class="toctree-l1"><a class="reference internal" href="analytics.html">Analytics</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Evidence and implementation</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="gallery.html">Chart gallery</a></li>
+<li class="toctree-l1"><a class="reference internal" href="source_inventory.html">Data inventory</a></li>
+<li class="toctree-l1"><a class="reference internal" href="procedure.html">Full procedure</a></li>
+<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">Reproduce and publish</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dcf_interface.html">DCF price interface</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Pipeline Charts 📈</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="cb/charts.html">Chart List</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Pipeline Dataframes 📊</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/lauristt--b8163_webbook/figure_index.html">Published figure index</a></li>
+</ul>
+</div>
+</nav></div>
+<div class="sidebar-primary-item">
+
+</div>
+<div class="sidebar-primary-item">
+
+</div>
+</div>
+<div class="sidebar-primary-items__end sidebar-primary__section">
+<div class="sidebar-primary-item">
+<div class="flat" data-ea-manual="true" data-ea-publisher="readthedocs" data-ea-type="readthedocs-sidebar" id="ethical-ad-placement">
+</div></div>
+</div>
+</div>
+<main class="bd-main" id="main-content" role="main">
+<div class="sbt-scroll-pixel-helper"></div>
+<div class="bd-content">
+<div class="bd-article-container">
+<div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+<div class="header-article-items__start">
+<div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" data-bs-placement="bottom" data-bs-toggle="tooltip" title="Toggle primary sidebar">
+<span class="fa-solid fa-bars"></span>
+</button></div>
+</div>
+<div class="header-article-items__end">
+<div class="header-article-item">
+<div class="article-header-buttons">
+<div class="dropdown dropdown-download-buttons">
+<button aria-expanded="false" aria-label="Download this page" class="btn dropdown-toggle" data-bs-toggle="dropdown" type="button">
+<i class="fas fa-download"></i>
+</button>
+<ul class="dropdown-menu">
+<li><a class="btn btn-sm btn-download-source-button dropdown-item" data-bs-placement="left" data-bs-toggle="tooltip" href="_sources/reproduce.md" target="_blank" title="Download source file">
+<span class="btn__icon-container">
+<i class="fas fa-file"></i>
+</span>
+<span class="btn__text-container">.md</span>
+</a>
+</li>
+<li>
+<button class="btn btn-sm btn-download-pdf-button dropdown-item" data-bs-placement="left" data-bs-toggle="tooltip" onclick="window.print()" title="Print to PDF">
+<span class="btn__icon-container">
+<i class="fas fa-file-pdf"></i>
+</span>
+<span class="btn__text-container">.pdf</span>
+</button>
+</li>
+</ul>
+</div>
+<button class="btn btn-sm btn-fullscreen-button" data-bs-placement="bottom" data-bs-toggle="tooltip" onclick="toggleFullScreen()" title="Fullscreen mode">
+<span class="btn__icon-container">
+<i class="fas fa-expand"></i>
+</span>
+</button>
+<div class="theme-switch-container dropdown pst-js-only" data-bs-placement="bottom" data-bs-toggle="tooltip" title="Color mode">
+<button aria-label="Color mode" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" data-bs-toggle="dropdown" type="button">
+<i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+<i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+<i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+</button>
+<ul class="dropdown-menu dropdown-menu-end">
+<li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto" type="button"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+<li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light" type="button"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+<li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark" type="button"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+</ul>
+</div>
+<button aria-label="Search" class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" data-bs-placement="bottom" data-bs-toggle="tooltip" title="Search" type="button">
+<i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm" data-bs-placement="bottom" data-bs-toggle="tooltip" title="Toggle secondary sidebar">
+<span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+</div>
+</div>
+</div>
+<div class="onlyprint" id="jb-print-docs-body">
+<h1>Reproduce and publish</h1>
+<!-- Table of contents -->
+<div id="print-main-content">
+<div id="jb-print-toc">
+<div>
+<h2> Contents </h2>
+</div>
+<nav aria-label="Page">
+<ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#build-the-webbook-without-a-data-subscription">Build the webbook without a data subscription</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#publish-the-static-output">Publish the static output</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#run-the-research-pipeline">Run the research pipeline</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#acquisition-only-delivery">Acquisition-only delivery</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#validation-boundaries">Validation boundaries</a></li>
+</ul>
+</nav>
+</div>
+</div>
+</div>
+<div id="searchbox"></div>
+<article class="bd-article">
+<section class="tex2jax_ignore mathjax_ignore" id="reproduce-and-publish">
+<h1>Reproduce and publish<a class="headerlink" href="#reproduce-and-publish" title="Link to this heading">#</a></h1>
+<section id="build-the-webbook-without-a-data-subscription">
+<h2>Build the webbook without a data subscription<a class="headerlink" href="#build-the-webbook-without-a-data-subscription" title="Link to this heading">#</a></h2>
+<p>The webbook has its own pinned ChartBook environment, separate from the
+research runtime. From the repository root:</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>uv<span class="w"> </span>sync<span class="w"> </span>--project<span class="w"> </span>webbook<span class="w"> </span>--locked
+uv<span class="w"> </span>run<span class="w"> </span>--project<span class="w"> </span>webbook<span class="w"> </span>python<span class="w"> </span>webbook/build.py
+python<span class="w"> </span>-m<span class="w"> </span>http.server<span class="w"> </span><span class="m">8000</span><span class="w"> </span>--directory<span class="w"> </span>webpage
+</pre></div>
+</div>
+<p>Open <code class="docutils literal notranslate"><span class="pre">http://localhost:8000</span></code>. The build reads tracked chapters, method documents
+and published figures. It does not download data or connect to WRDS. ChartBook
+0.5.1 renders the searchable documentation and chart catalog; the build adds
+the local theme and verifies relative links and image references.</p>
+<p>Editable sources live under <code class="docutils literal notranslate"><span class="pre">webbook/</span></code>. Ready-to-serve HTML, images, styles and
+search assets live under <strong><code class="docutils literal notranslate"><span class="pre">webpage/</span></code></strong>. The generated <code class="docutils literal notranslate"><span class="pre">.nojekyll</span></code> file preserves
+underscore-prefixed Sphinx asset directories on GitHub Pages. Keep the entire
+folder together; links work under a repository subpath as well as a domain root.</p>
+</section>
+<section id="publish-the-static-output">
+<h2>Publish the static output<a class="headerlink" href="#publish-the-static-output" title="Link to this heading">#</a></h2>
+<p>Use <strong><code class="docutils literal notranslate"><span class="pre">webpage</span></code> as the publish/output directory</strong> on a static host, or upload its
+contents as the site artifact. No backend, credentials or build-time WRDS access
+is needed. This repository update does not activate hosting.</p>
+<p>GitHub Pages’ branch-based settings offer the repository root or <code class="docutils literal notranslate"><span class="pre">/docs</span></code>, not
+an arbitrary <code class="docutils literal notranslate"><span class="pre">/webpage</span></code> folder. To publish this directory there, deploy <code class="docutils literal notranslate"><span class="pre">webpage</span></code>
+as a Pages Actions artifact, or copy its contents to a dedicated Pages branch.
+The current OAuth connection previously lacked workflow permission; no Actions
+workflow is activated by this build.</p>
+</section>
+<section id="run-the-research-pipeline">
+<h2>Run the research pipeline<a class="headerlink" href="#run-the-research-pipeline" title="Link to this heading">#</a></h2>
+<p>In the main repository environment:</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>uv<span class="w"> </span>sync<span class="w"> </span>--locked
+<span class="nb">source</span><span class="w"> </span>.venv/bin/activate
+cp<span class="w"> </span>.env.example<span class="w"> </span>.env
+<span class="c1"># Fill private credentials; approve Duo where required.</span>
+python<span class="w"> </span>project.py
+</pre></div>
+</div>
+<p>This reuses the configured frozen source when available. Otherwise it acquires,
+prepares and values the full universe before forming the portfolio and building
+analytics. <code class="docutils literal notranslate"><span class="pre">outputs/latest_run.json</span></code> records the local result locations. Rebuild
+the webbook after refreshing published figures, and review prose/result summaries
+when changing strategy assumptions.</p>
+</section>
+<section id="acquisition-only-delivery">
+<h2>Acquisition-only delivery<a class="headerlink" href="#acquisition-only-delivery" title="Link to this heading">#</a></h2>
+<p>The tracked
+<a class="reference external" href="https://github.com/Lauristt/B8163_final_project/blob/main/local_data_pull.zip">code-only acquisition ZIP</a>
+contains its own <code class="docutils literal notranslate"><span class="pre">.env.example</span></code>, <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code>, <code class="docutils literal notranslate"><span class="pre">uv.lock</span></code> and <code class="docutils literal notranslate"><span class="pre">project.py</span></code>.
+After extraction and dependency setup:</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>project.py<span class="w"> </span>--plan
+python<span class="w"> </span>project.py
+</pre></div>
+</div>
+<p>Each collaborator uses their own WRDS account and entitlements. Fresh SEC access
+may require a personal <code class="docutils literal notranslate"><span class="pre">SEC_USER_AGENT</span></code> contact setting: the generic project
+identifier returned 403 in the recorded access check, while the private contact
+succeeded. No credentials or personal contact are shipped in the webbook.</p>
+</section>
+<section id="validation-boundaries">
+<h2>Validation boundaries<a class="headerlink" href="#validation-boundaries" title="Link to this heading">#</a></h2>
+<p>The November 30 refactor passed 304 pytest/doctest checks, including doctests on
+all 191 named application functions then counted, plus flake8. Both the saved
+price adapter and the injected historical cash-price provider exactly matched
+the saved portfolio. Those are recorded checks for that code revision, not a
+claim that future model changes have already passed them.</p>
+<p>The static site is a presentation of the saved run. It does not rerun valuations
+in the visitor’s browser. Security-level datasets and portfolio DataFrames remain
+local; their definitions and published charts are documented here.</p>
+</section>
+</section>
+<div class="section ablog__blog_comments">
+</div>
+</article>
+<footer class="prev-next-footer d-print-none">
+<div class="prev-next-area">
+<a class="left-prev" href="procedure.html" title="previous page">
+<i class="fa-solid fa-angle-left"></i>
+<div class="prev-next-info">
+<p class="prev-next-subtitle">previous</p>
+<p class="prev-next-title">Full procedure</p>
+</div>
+</a>
+<a class="right-next" href="dcf_interface.html" title="next page">
+<div class="prev-next-info">
+<p class="prev-next-subtitle">next</p>
+<p class="prev-next-title">Independent DCF prices</p>
+</div>
+<i class="fa-solid fa-angle-right"></i>
+</a>
+</div>
+</footer>
+</div>
+<dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+<div class="bd-sidebar-secondary bd-toc" id="pst-secondary-sidebar"><div class="sidebar-secondary-items sidebar-secondary__inner">
+<div class="sidebar-secondary-item">
+<div class="page-toc tocsection onthispage">
+<i class="fa-solid fa-list"></i> Contents
+  </div>
+<nav class="bd-toc-nav page-toc">
+<ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#build-the-webbook-without-a-data-subscription">Build the webbook without a data subscription</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#publish-the-static-output">Publish the static output</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#run-the-research-pipeline">Run the research pipeline</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#acquisition-only-delivery">Acquisition-only delivery</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#validation-boundaries">Validation boundaries</a></li>
+</ul>
+</nav></div>
+</div></div>
+</div>
+<footer class="bd-footer-content">
+<div class="bd-footer-content__inner container">
+<div class="footer-item">
+<p class="component-author">
+By B8163 Group 2
+</p>
+</div>
+<div class="footer-item">
+<p class="copyright">
+    
+      © Copyright 2026, B8163 Group 2.
+      <br/>
+</p>
+</div>
+<div class="footer-item">
+</div>
+<div class="footer-item">
+</div>
+</div>
+</footer>
+</main>
+</div>
+</div>
+<!-- Scripts loaded after <body> so the DOM is not blocked -->
+<script defer="" src="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
+<script defer="" src="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+<footer class="bd-footer">
+</footer>
+</body>
+</html>

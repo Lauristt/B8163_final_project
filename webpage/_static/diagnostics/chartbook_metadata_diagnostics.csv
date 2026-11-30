@@ -1,0 +1,12 @@
+Name,Metadata Complete,Object Type,Identifier,Pipeline,Missing Fields,Page Link
+Signals to Portfolio,False,pipeline,lauristt/b8163_webbook,lauristt/b8163_webbook,"contributors, build, os_compatibility",../index.html
+Published figure index,False,dataframe,figure_index,lauristt/b8163_webbook,"description, provider_links, tags, pull_method",./dataframes/lauristt--b8163_webbook/figure_index.html
+The portfolio in context,False,chart,comparison,lauristt/b8163_webbook,"frequency, observation_period, release_lag, release_timing, units",./charts/lauristt--b8163_webbook.comparison.html
+Drawdown paths,False,chart,drawdowns,lauristt/b8163_webbook,"frequency, observation_period, release_lag, release_timing, units",./charts/lauristt--b8163_webbook.drawdowns.html
+Portfolio exposures,False,chart,exposure,lauristt/b8163_webbook,"frequency, observation_period, release_lag, release_timing, units",./charts/lauristt--b8163_webbook.exposure.html
+Standalone long portfolio,False,chart,long_only,lauristt/b8163_webbook,"frequency, observation_period, release_lag, release_timing, units",./charts/lauristt--b8163_webbook.long_only.html
+Concentration through time,False,chart,sector_time,lauristt/b8163_webbook,"frequency, observation_period, release_lag, release_timing, units",./charts/lauristt--b8163_webbook.sector_time.html
+Average sector concentration,False,chart,sectors,lauristt/b8163_webbook,"frequency, observation_period, release_lag, release_timing, units",./charts/lauristt--b8163_webbook.sectors.html
+Monthly selection counts,False,chart,selection,lauristt/b8163_webbook,"frequency, observation_period, release_lag, release_timing, units",./charts/lauristt--b8163_webbook.selection.html
+Standalone short portfolio,False,chart,short_only,lauristt/b8163_webbook,"frequency, observation_period, release_lag, release_timing, units",./charts/lauristt--b8163_webbook.short_only.html
+Combined wealth,False,chart,wealth,lauristt/b8163_webbook,"frequency, observation_period, release_lag, release_timing, units",./charts/lauristt--b8163_webbook.wealth.html

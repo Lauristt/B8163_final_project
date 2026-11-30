@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+
+<html data-content_root="./" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Analytics — Signals to Portfolio</title>
+<script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+<!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+<noscript>
+<style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+</noscript>
+<!-- Loaded before other Sphinx assets -->
+<link href="_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet"/>
+<link href="_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet"/>
+<link href="_static/pygments.css?v=03e43079" rel="stylesheet" type="text/css"/>
+<link href="_static/styles/sphinx-book-theme.css?v=a3416100" rel="stylesheet" type="text/css"/>
+<link href="_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" rel="stylesheet" type="text/css"/>
+<link href="_static/copybutton.css?v=76b2166b" rel="stylesheet" type="text/css"/>
+<link href="_static/sphinx-design.min.css?v=6a604523" rel="stylesheet" type="text/css"/>
+<link href="_static/custom.css?v=1e83680c" rel="stylesheet" type="text/css"/>
+
+<!-- So that users can add custom icons -->
+<script defer="" src="_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+<!-- Pre-loaded scripts that we'll load fully later -->
+<link as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" rel="preload"/>
+<link as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" rel="preload"/>
+<script src="_static/documentation_options.js?v=b9472d72"></script>
+<script src="_static/doctools.js?v=fd6eb6e6"></script>
+<script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+<script src="_static/clipboard.min.js?v=a7894cd8"></script>
+<script src="_static/copybutton.js?v=f281be69"></script>
+<script src="_static/scripts/sphinx-book-theme.js?v=887ef09a"></script>
+<script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
+<script>DOCUMENTATION_OPTIONS.pagename = 'analytics';</script>
+<script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+
+<script src="_static/chartbook-freshness.js?v=8268199e"></script>
+<link href="_static/favicon.ico" rel="icon"/>
+<link href="genindex.html" rel="index" title="Index"/>
+<link href="search.html" rel="search" title="Search"/>
+<link href="gallery.html" rel="next" title="Chart gallery"/>
+<link href="backtest.html" rel="prev" title="Backtest"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<meta content="en" name="docsearch:language"/>
+<meta content="" name="docsearch:version"/>
+<script src="_static/searchtools.js"></script>
+<script src="_static/language_data.js"></script>
+<script src="searchindex.js"></script>
+<script defer="" src="_static/book.js"></script><meta content="B8163 webbook: data preparation, dictionary tone, modular DCF, strategy, backtest and analytics." name="description"/></head>
+<body data-default-mode="">
+<div class="skip-link d-print-none" id="pst-skip-link"><a href="#main-content">Skip to main content</a></div>
+<div id="pst-scroll-pixel-helper"></div>
+<button class="btn rounded-pill" id="pst-back-to-top" type="button">
+<i class="fa-solid fa-arrow-up"></i>Back to top</button>
+<dialog id="pst-search-dialog">
+<form action="search.html" class="bd-search d-flex align-items-center" method="get">
+<i class="fa-solid fa-magnifying-glass"></i>
+<input aria-label="Search this book..." autocapitalize="off" autocomplete="off" autocorrect="off" class="form-control" name="q" placeholder="Search this book..." spellcheck="false" type="search"/>
+<span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+</dialog>
+<div class="pst-async-banner-revealer d-none">
+<aside aria-label="Version warning" class="d-none d-print-none" id="bd-header-version-warning"></aside>
+</div>
+<header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none" id="pst-header">
+</header>
+<div class="bd-container">
+<div class="bd-container__inner bd-page-width">
+<dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+<div class="bd-sidebar-primary bd-sidebar" id="pst-primary-sidebar">
+<div class="sidebar-header-items sidebar-primary__section">
+</div>
+<div class="sidebar-primary-items__start sidebar-primary__section">
+<div class="sidebar-primary-item">
+<a class="navbar-brand logo" href="index.html"><span class="book-brand">B8163 / Research</span></a></div>
+<div class="sidebar-primary-item">
+<button aria-label="Search" class="btn search-button-field search-button__button pst-js-only" data-bs-placement="bottom" data-bs-toggle="tooltip" title="Search" type="button">
+<i class="fa-solid fa-magnifying-glass"></i>
+<span class="search-button__default-text">Search</span>
+<span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+<div class="sidebar-primary-item"><nav aria-label="Main" class="bd-links bd-docs-nav">
+<div class="bd-toc-item navbar-nav active">
+<ul class="nav bd-sidenav bd-sidenav__home-link">
+<li class="toctree-l1">
+<a class="reference internal" href="index.html">
+                    Signals to Portfolio
+                </a>
+</li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Research chapters</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="data_preparation.html">Data preparation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="tone.html">Tone</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dcf.html">DCF</a></li>
+<li class="toctree-l1"><a class="reference internal" href="strategy.html">Strategy</a></li>
+<li class="toctree-l1"><a class="reference internal" href="backtest.html">Backtest</a></li>
+<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">Analytics</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Evidence and implementation</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="gallery.html">Chart gallery</a></li>
+<li class="toctree-l1"><a class="reference internal" href="source_inventory.html">Data inventory</a></li>
+<li class="toctree-l1"><a class="reference internal" href="procedure.html">Full procedure</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reproduce.html">Reproduce and publish</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dcf_interface.html">DCF price interface</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Pipeline Charts 📈</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="cb/charts.html">Chart List</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Pipeline Dataframes 📊</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/lauristt--b8163_webbook/figure_index.html">Published figure index</a></li>
+</ul>
+</div>
+</nav></div>
+<div class="sidebar-primary-item">
+
+</div>
+<div class="sidebar-primary-item">
+
+</div>
+</div>
+<div class="sidebar-primary-items__end sidebar-primary__section">
+<div class="sidebar-primary-item">
+<div class="flat" data-ea-manual="true" data-ea-publisher="readthedocs" data-ea-type="readthedocs-sidebar" id="ethical-ad-placement">
+</div></div>
+</div>
+</div>
+<main class="bd-main" id="main-content" role="main">
+<div class="sbt-scroll-pixel-helper"></div>
+<div class="bd-content">
+<div class="bd-article-container">
+<div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+<div class="header-article-items__start">
+<div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" data-bs-placement="bottom" data-bs-toggle="tooltip" title="Toggle primary sidebar">
+<span class="fa-solid fa-bars"></span>
+</button></div>
+</div>
+<div class="header-article-items__end">
+<div class="header-article-item">
+<div class="article-header-buttons">
+<div class="dropdown dropdown-download-buttons">
+<button aria-expanded="false" aria-label="Download this page" class="btn dropdown-toggle" data-bs-toggle="dropdown" type="button">
+<i class="fas fa-download"></i>
+</button>
+<ul class="dropdown-menu">
+<li><a class="btn btn-sm btn-download-source-button dropdown-item" data-bs-placement="left" data-bs-toggle="tooltip" href="_sources/analytics.md" target="_blank" title="Download source file">
+<span class="btn__icon-container">
+<i class="fas fa-file"></i>
+</span>
+<span class="btn__text-container">.md</span>
+</a>
+</li>
+<li>
+<button class="btn btn-sm btn-download-pdf-button dropdown-item" data-bs-placement="left" data-bs-toggle="tooltip" onclick="window.print()" title="Print to PDF">
+<span class="btn__icon-container">
+<i class="fas fa-file-pdf"></i>
+</span>
+<span class="btn__text-container">.pdf</span>
+</button>
+</li>
+</ul>
+</div>
+<button class="btn btn-sm btn-fullscreen-button" data-bs-placement="bottom" data-bs-toggle="tooltip" onclick="toggleFullScreen()" title="Fullscreen mode">
+<span class="btn__icon-container">
+<i class="fas fa-expand"></i>
+</span>
+</button>
+<div class="theme-switch-container dropdown pst-js-only" data-bs-placement="bottom" data-bs-toggle="tooltip" title="Color mode">
+<button aria-label="Color mode" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" data-bs-toggle="dropdown" type="button">
+<i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+<i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+<i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+</button>
+<ul class="dropdown-menu dropdown-menu-end">
+<li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto" type="button"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+<li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light" type="button"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+<li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark" type="button"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+</ul>
+</div>
+<button aria-label="Search" class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" data-bs-placement="bottom" data-bs-toggle="tooltip" title="Search" type="button">
+<i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm" data-bs-placement="bottom" data-bs-toggle="tooltip" title="Toggle secondary sidebar">
+<span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+</div>
+</div>
+</div>
+<div class="onlyprint" id="jb-print-docs-body">
+<h1>Analytics</h1>
+<!-- Table of contents -->
+<div id="print-main-content">
+<div id="jb-print-toc">
+<div>
+<h2> Contents </h2>
+</div>
+<nav aria-label="Page">
+<ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#separate-views-of-the-two-sides">Separate views of the two sides</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#holding-period-and-attribution-tables">Holding-period and attribution tables</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#return-definitions-matter">Return definitions matter</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#drawdown-analysis">Drawdown analysis</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#monthly-largest-losses">Monthly largest losses</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#concentration-uses-historical-sectors">Concentration uses historical sectors</a></li>
+</ul>
+</nav>
+</div>
+</div>
+</div>
+<div id="searchbox"></div>
+<article class="bd-article">
+<section class="tex2jax_ignore mathjax_ignore" id="analytics">
+<h1>Analytics<a class="headerlink" href="#analytics" title="Link to this heading">#</a></h1>
+<p class="chapter-deck">Explain where the portfolio made and lost money, without changing its selections.</p>
+<section id="separate-views-of-the-two-sides">
+<h2>Separate views of the two sides<a class="headerlink" href="#separate-views-of-the-two-sides" title="Link to this heading">#</a></h2>
+<p>The long-only and short-only curves each simulate 100% gross exposure using the
+same qualifying names and the source’s cost/borrowing conventions. They answer
+how each standalone rule performed; they are not two curves to average into
+the combined strategy.</p>
+<p><img alt="Standalone long-only portfolio" src="_images/long_only.png"/></p>
+<p><img alt="Standalone short-only portfolio" src="_images/short_only.png"/></p>
+</section>
+<section id="holding-period-and-attribution-tables">
+<h2>Holding-period and attribution tables<a class="headerlink" href="#holding-period-and-attribution-tables" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">holdings_period_returns.csv</span></code> contains 4,673 selected and executable
+holding-period records: dates, ticker, PERMNO/GVKEY, sector, signals, entry
+weight, stock return, signed position return, borrow cost and NAV contribution.
+A continuing security gets a new record after each monthly rebalance.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Local table</p></th>
+<th class="head"><p>Unit of observation</p></th>
+<th class="head"><p>What it answers</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">holdings_period_returns.csv</span></code></p></td>
+<td><p>Security × holding period</p></td>
+<td><p>Which names were held, at what weight, and with what result?</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">position_daily_attribution.csv</span></code></p></td>
+<td><p>Security × trading day</p></td>
+<td><p>Do position P&amp;L and borrow costs reconcile to the book?</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">period_attribution.csv</span></code></p></td>
+<td><p>Portfolio × period</p></td>
+<td><p>How did long/short P&amp;L, cash interest, borrow and trading costs add up?</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">bleeding_all.csv</span></code> / <code class="docutils literal notranslate"><span class="pre">bleeding_top3.csv</span></code></p></td>
+<td><p>Losing position × period</p></td>
+<td><p>Which positions lost the most portfolio capital?</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">drawdown_episodes.csv</span></code></p></td>
+<td><p>Portfolio × drawdown episode</p></td>
+<td><p>When did the decline start, bottom and recover?</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sector_concentration.csv</span></code></p></td>
+<td><p>Sector × formation</p></td>
+<td><p>How concentrated was each side and the gross book?</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">concentration_metrics.csv</span></code></p></td>
+<td><p>Formation</p></td>
+<td><p>What were gross HHI and effective sector count?</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>These tables stay local. This webbook publishes explanatory metadata and the
+already-shared figures, not downloadable licensed security-level observations.</p>
+</section>
+<section id="return-definitions-matter">
+<h2>Return definitions matter<a class="headerlink" href="#return-definitions-matter" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">stock_total_return</span></code> compounds the underlying CRSP total returns. A signed
+position return divides actual signed holding P&amp;L by absolute entry notional;
+distributions remain cash rather than being reinvested. A short position’s
+loss therefore has the opposite economic direction to the stock’s gain.
+After-borrow position return further deducts the accrued assumed borrow cost.</p>
+<p>Periods begin just after execution-close rebalancing and end at the following
+execution close, or an earlier terminal exit. Entry-day returns do not accrue
+to new positions. Loss rankings include borrow costs but exclude trading costs
+and cash interest, which remain separately reconciled portfolio components.
+Contributions add within a period; they should not be compounded as standalone
+returns across periods.</p>
+</section>
+<section id="drawdown-analysis">
+<h2>Drawdown analysis<a class="headerlink" href="#drawdown-analysis" title="Link to this heading">#</a></h2>
+<p><img alt="Underwater paths for the four portfolios" src="_images/drawdowns.png"/></p>
+<p>An initial NAV of 1 counts as a peak, so opening losses are included. Episodes
+retain unrecovered end-of-sample declines; underwater-session counts exclude
+the recovery session. A separate local table identifies the three largest
+negative position contributions from each combined-portfolio peak to trough.</p>
+</section>
+<section id="monthly-largest-losses">
+<h2>Monthly largest losses<a class="headerlink" href="#monthly-largest-losses" title="Link to this heading">#</a></h2>
+<p>Each formation has a chart ranking its three largest losses by <strong>after-borrow
+contribution to entry portfolio NAV</strong>, not by the stock’s percentage return.
+Ties break by PERMNO. The saved run contains 180 such records across 60 months.</p>
+<p><a class="reference internal" href="gallery.html#monthly-loss-browser"><span class="std std-ref">Open the monthly chart browser</span></a> or
+<a class="reference internal" href="_static/figures/analytics/bleeding_all_periods.pdf"><span class="xref myst">download all 60 charts as one PDF</span></a>.</p>
+</section>
+<section id="concentration-uses-historical-sectors">
+<h2>Concentration uses historical sectors<a class="headerlink" href="#concentration-uses-historical-sectors" title="Link to this heading">#</a></h2>
+<p><img alt="Average sector concentration" src="_images/sector_concentration.png"/></p>
+<p><img alt="Largest sector share through time" src="_images/sector_concentration_time.png"/></p>
+<p>Labels use formation-date Compustat historical <strong>GICS sectors</strong>, not manual
+classification from today’s company descriptions. These are broad sectors,
+not detailed industries or sub-industries. Opposite signs do not hide gross
+concentration: the denominator is absolute long plus short exposure.</p>
+<p>Gross HHI is the sum of squared sector shares; its inverse is the effective
+sector count. Average concentration includes zero-exposure months. These are
+formation-date weights rather than daily drifting sector exposures.</p>
+<p>Source: <a class="reference external" href="https://github.com/Lauristt/B8163_final_project/blob/main/analytics/attribution.py"><code class="docutils literal notranslate"><span class="pre">analytics/attribution.py</span></code></a>,
+<a class="reference external" href="https://github.com/Lauristt/B8163_final_project/blob/main/analytics/build.py"><code class="docutils literal notranslate"><span class="pre">build.py</span></code></a>
+and <a class="reference external" href="https://github.com/Lauristt/B8163_final_project/blob/main/analytics/plots.py"><code class="docutils literal notranslate"><span class="pre">plots.py</span></code></a>.
+<a class="reference internal" href="procedure.html"><span class="std std-doc">Read the full procedure</span></a>.</p>
+</section>
+</section>
+<div class="section ablog__blog_comments">
+</div>
+</article>
+<footer class="prev-next-footer d-print-none">
+<div class="prev-next-area">
+<a class="left-prev" href="backtest.html" title="previous page">
+<i class="fa-solid fa-angle-left"></i>
+<div class="prev-next-info">
+<p class="prev-next-subtitle">previous</p>
+<p class="prev-next-title">Backtest</p>
+</div>
+</a>
+<a class="right-next" href="gallery.html" title="next page">
+<div class="prev-next-info">
+<p class="prev-next-subtitle">next</p>
+<p class="prev-next-title">Chart gallery</p>
+</div>
+<i class="fa-solid fa-angle-right"></i>
+</a>
+</div>
+</footer>
+</div>
+<dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+<div class="bd-sidebar-secondary bd-toc" id="pst-secondary-sidebar"><div class="sidebar-secondary-items sidebar-secondary__inner">
+<div class="sidebar-secondary-item">
+<div class="page-toc tocsection onthispage">
+<i class="fa-solid fa-list"></i> Contents
+  </div>
+<nav class="bd-toc-nav page-toc">
+<ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#separate-views-of-the-two-sides">Separate views of the two sides</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#holding-period-and-attribution-tables">Holding-period and attribution tables</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#return-definitions-matter">Return definitions matter</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#drawdown-analysis">Drawdown analysis</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#monthly-largest-losses">Monthly largest losses</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#concentration-uses-historical-sectors">Concentration uses historical sectors</a></li>
+</ul>
+</nav></div>
+</div></div>
+</div>
+<footer class="bd-footer-content">
+<div class="bd-footer-content__inner container">
+<div class="footer-item">
+<p class="component-author">
+By B8163 Group 2
+</p>
+</div>
+<div class="footer-item">
+<p class="copyright">
+    
+      © Copyright 2026, B8163 Group 2.
+      <br/>
+</p>
+</div>
+<div class="footer-item">
+</div>
+<div class="footer-item">
+</div>
+</div>
+</footer>
+</main>
+</div>
+</div>
+<!-- Scripts loaded after <body> so the DOM is not blocked -->
+<script defer="" src="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
+<script defer="" src="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+<footer class="bd-footer">
+</footer>
+</body>
+</html>

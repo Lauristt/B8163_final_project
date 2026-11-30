@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+
+<html data-content_root="./" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Data inventory — Signals to Portfolio</title>
+<script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+<!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+<noscript>
+<style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+</noscript>
+<!-- Loaded before other Sphinx assets -->
+<link href="_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet"/>
+<link href="_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet"/>
+<link href="_static/pygments.css?v=03e43079" rel="stylesheet" type="text/css"/>
+<link href="_static/styles/sphinx-book-theme.css?v=a3416100" rel="stylesheet" type="text/css"/>
+<link href="_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" rel="stylesheet" type="text/css"/>
+<link href="_static/copybutton.css?v=76b2166b" rel="stylesheet" type="text/css"/>
+<link href="_static/sphinx-design.min.css?v=6a604523" rel="stylesheet" type="text/css"/>
+<link href="_static/custom.css?v=1e83680c" rel="stylesheet" type="text/css"/>
+
+<!-- So that users can add custom icons -->
+<script defer="" src="_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+<!-- Pre-loaded scripts that we'll load fully later -->
+<link as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" rel="preload"/>
+<link as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" rel="preload"/>
+<script src="_static/documentation_options.js?v=b9472d72"></script>
+<script src="_static/doctools.js?v=fd6eb6e6"></script>
+<script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+<script src="_static/clipboard.min.js?v=a7894cd8"></script>
+<script src="_static/copybutton.js?v=f281be69"></script>
+<script src="_static/scripts/sphinx-book-theme.js?v=887ef09a"></script>
+<script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
+<script>DOCUMENTATION_OPTIONS.pagename = 'source_inventory';</script>
+<script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+
+<script src="_static/chartbook-freshness.js?v=8268199e"></script>
+<link href="_static/favicon.ico" rel="icon"/>
+<link href="genindex.html" rel="index" title="Index"/>
+<link href="search.html" rel="search" title="Search"/>
+<link href="procedure.html" rel="next" title="Full procedure"/>
+<link href="gallery.html" rel="prev" title="Chart gallery"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<meta content="en" name="docsearch:language"/>
+<meta content="" name="docsearch:version"/>
+<script src="_static/searchtools.js"></script>
+<script src="_static/language_data.js"></script>
+<script src="searchindex.js"></script>
+<script defer="" src="_static/book.js"></script><meta content="B8163 webbook: data preparation, dictionary tone, modular DCF, strategy, backtest and analytics." name="description"/></head>
+<body data-default-mode="">
+<div class="skip-link d-print-none" id="pst-skip-link"><a href="#main-content">Skip to main content</a></div>
+<div id="pst-scroll-pixel-helper"></div>
+<button class="btn rounded-pill" id="pst-back-to-top" type="button">
+<i class="fa-solid fa-arrow-up"></i>Back to top</button>
+<dialog id="pst-search-dialog">
+<form action="search.html" class="bd-search d-flex align-items-center" method="get">
+<i class="fa-solid fa-magnifying-glass"></i>
+<input aria-label="Search this book..." autocapitalize="off" autocomplete="off" autocorrect="off" class="form-control" name="q" placeholder="Search this book..." spellcheck="false" type="search"/>
+<span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+</dialog>
+<div class="pst-async-banner-revealer d-none">
+<aside aria-label="Version warning" class="d-none d-print-none" id="bd-header-version-warning"></aside>
+</div>
+<header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none" id="pst-header">
+</header>
+<div class="bd-container">
+<div class="bd-container__inner bd-page-width">
+<dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+<div class="bd-sidebar-primary bd-sidebar" id="pst-primary-sidebar">
+<div class="sidebar-header-items sidebar-primary__section">
+</div>
+<div class="sidebar-primary-items__start sidebar-primary__section">
+<div class="sidebar-primary-item">
+<a class="navbar-brand logo" href="index.html"><span class="book-brand">B8163 / Research</span></a></div>
+<div class="sidebar-primary-item">
+<button aria-label="Search" class="btn search-button-field search-button__button pst-js-only" data-bs-placement="bottom" data-bs-toggle="tooltip" title="Search" type="button">
+<i class="fa-solid fa-magnifying-glass"></i>
+<span class="search-button__default-text">Search</span>
+<span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+<div class="sidebar-primary-item"><nav aria-label="Main" class="bd-links bd-docs-nav">
+<div class="bd-toc-item navbar-nav active">
+<ul class="nav bd-sidenav bd-sidenav__home-link">
+<li class="toctree-l1">
+<a class="reference internal" href="index.html">
+                    Signals to Portfolio
+                </a>
+</li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Research chapters</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="data_preparation.html">Data preparation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="tone.html">Tone</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dcf.html">DCF</a></li>
+<li class="toctree-l1"><a class="reference internal" href="strategy.html">Strategy</a></li>
+<li class="toctree-l1"><a class="reference internal" href="backtest.html">Backtest</a></li>
+<li class="toctree-l1"><a class="reference internal" href="analytics.html">Analytics</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Evidence and implementation</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="gallery.html">Chart gallery</a></li>
+<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">Data inventory</a></li>
+<li class="toctree-l1"><a class="reference internal" href="procedure.html">Full procedure</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reproduce.html">Reproduce and publish</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dcf_interface.html">DCF price interface</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Pipeline Charts 📈</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="cb/charts.html">Chart List</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Pipeline Dataframes 📊</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/lauristt--b8163_webbook/figure_index.html">Published figure index</a></li>
+</ul>
+</div>
+</nav></div>
+<div class="sidebar-primary-item">
+
+</div>
+<div class="sidebar-primary-item">
+
+</div>
+</div>
+<div class="sidebar-primary-items__end sidebar-primary__section">
+<div class="sidebar-primary-item">
+<div class="flat" data-ea-manual="true" data-ea-publisher="readthedocs" data-ea-type="readthedocs-sidebar" id="ethical-ad-placement">
+</div></div>
+</div>
+</div>
+<main class="bd-main" id="main-content" role="main">
+<div class="sbt-scroll-pixel-helper"></div>
+<div class="bd-content">
+<div class="bd-article-container">
+<div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+<div class="header-article-items__start">
+<div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" data-bs-placement="bottom" data-bs-toggle="tooltip" title="Toggle primary sidebar">
+<span class="fa-solid fa-bars"></span>
+</button></div>
+</div>
+<div class="header-article-items__end">
+<div class="header-article-item">
+<div class="article-header-buttons">
+<div class="dropdown dropdown-download-buttons">
+<button aria-expanded="false" aria-label="Download this page" class="btn dropdown-toggle" data-bs-toggle="dropdown" type="button">
+<i class="fas fa-download"></i>
+</button>
+<ul class="dropdown-menu">
+<li><a class="btn btn-sm btn-download-source-button dropdown-item" data-bs-placement="left" data-bs-toggle="tooltip" href="_sources/source_inventory.md" target="_blank" title="Download source file">
+<span class="btn__icon-container">
+<i class="fas fa-file"></i>
+</span>
+<span class="btn__text-container">.md</span>
+</a>
+</li>
+<li>
+<button class="btn btn-sm btn-download-pdf-button dropdown-item" data-bs-placement="left" data-bs-toggle="tooltip" onclick="window.print()" title="Print to PDF">
+<span class="btn__icon-container">
+<i class="fas fa-file-pdf"></i>
+</span>
+<span class="btn__text-container">.pdf</span>
+</button>
+</li>
+</ul>
+</div>
+<button class="btn btn-sm btn-fullscreen-button" data-bs-placement="bottom" data-bs-toggle="tooltip" onclick="toggleFullScreen()" title="Fullscreen mode">
+<span class="btn__icon-container">
+<i class="fas fa-expand"></i>
+</span>
+</button>
+<div class="theme-switch-container dropdown pst-js-only" data-bs-placement="bottom" data-bs-toggle="tooltip" title="Color mode">
+<button aria-label="Color mode" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" data-bs-toggle="dropdown" type="button">
+<i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+<i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+<i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+</button>
+<ul class="dropdown-menu dropdown-menu-end">
+<li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto" type="button"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+<li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light" type="button"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+<li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark" type="button"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+</ul>
+</div>
+<button aria-label="Search" class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" data-bs-placement="bottom" data-bs-toggle="tooltip" title="Search" type="button">
+<i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm" data-bs-placement="bottom" data-bs-toggle="tooltip" title="Toggle secondary sidebar">
+<span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+</div>
+</div>
+</div>
+<div class="onlyprint" id="jb-print-docs-body">
+<h1>Data inventory</h1>
+<!-- Table of contents -->
+<div id="print-main-content">
+<div id="jb-print-toc">
+<div>
+<h2> Contents </h2>
+</div>
+<nav aria-label="Page">
+<ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#scope-and-clocks">2. Scope and clocks</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#core-raw-sources-and-their-uses">3. Core raw sources and their uses</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#market-column-semantics">4. Market column semantics</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#financial-field-groups-and-actual-active-model-consumption">5. Financial field groups and actual active-model consumption</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#sec-acquisition-versus-downstream-extraction">6. SEC acquisition versus downstream extraction</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#public-dictionaries-and-interest-rates">7. Public dictionaries and interest rates</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#diagnostic-only-downloads">8. Diagnostic-only downloads</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#cache-census-and-exact-field-query-appendix">10. Cache census and exact field/query appendix</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#sec-cache-census">SEC cache census</a></li>
+</ul>
+</li>
+</ul>
+</nav>
+</div>
+</div>
+</div>
+<div id="searchbox"></div>
+<article class="bd-article">
+<section class="tex2jax_ignore mathjax_ignore" id="data-inventory">
+<h1>Data inventory<a class="headerlink" href="#data-inventory" title="Link to this heading">#</a></h1>
+<p>A publication copy of the November 29, 2026 local acquisition inventory.
+It describes sources, fields and cached counts, without distributing the raw
+observations. Commands and packaging details are maintained in
+<a class="reference internal" href="reproduce.html"><span class="std std-doc">Reproduce and publish</span></a>.</p>
+<section id="scope-and-clocks">
+<h2>2. Scope and clocks<a class="headerlink" href="#scope-and-clocks" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>Portfolio evaluation: 2021-01-01 through 2025-12-31.</p></li>
+<li><p>Market/financial warmup request: 2016-01-01 through 2025-12-31.</p></li>
+<li><p>Signal formations: last trading session of each month, beginning 2020-12-31;
+last formation 2025-11-28. Execution is the following trading session close.</p></li>
+<li><p>Universe: historical S&amp;P 500 common equities with unambiguous dated
+PERMNO–GVKEY–CIK links; Financials and Real Estate excluded.</p></li>
+<li><p>PERMNO is the traded-security key; GVKEY is the financial-entity key; CIK is
+the SEC filer key. They are not interchangeable, and tickers are labels.</p></li>
+<li><p>Market prices/returns are observation-date data. Compustat records have both
+accounting dates and availability-version intervals. SEC filings have
+report, filing and acceptance dates.</p></li>
+<li><p>The production financial cutoff is two trading sessions before each decision.
+Compustat <code class="docutils literal notranslate"><span class="pre">pitdate1</span> <span class="pre">&lt;=</span> <span class="pre">cutoff</span> <span class="pre">&lt;=</span> <span class="pre">pitdate2</span></code> (open end allowed), <code class="docutils literal notranslate"><span class="pre">datadate</span> <span class="pre">&lt;=</span> <span class="pre">cutoff</span></code> and available final statement date are required.</p></li>
+<li><p>SEC tone filings become eligible on the second trading session strictly
+after acceptance. The code uses original 10-K/10-Q forms, not amendments.</p></li>
+<li><p>Raw downloads include rows later excluded. A present-day download of a
+historical data product is not automatically point-in-time; those filters
+are applied downstream.</p></li>
+</ul>
+</section>
+<section id="core-raw-sources-and-their-uses">
+<h2>3. Core raw sources and their uses<a class="headerlink" href="#core-raw-sources-and-their-uses" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Resource</p></th>
+<th class="head"><p>Fields/data pulled</p></th>
+<th class="head"><p>Purpose</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">crsp_m_indexes.dsp500list_v2</span></code></p></td>
+<td><p>PERMNO, membership start/end</p></td>
+<td><p>Reconstruct membership at each formation; avoid current-constituent filtering</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">crsp.ccmxpf_linktable</span></code></p></td>
+<td><p>GVKEY, PERMNO, link type/priority and dates</p></td>
+<td><p>Bridge security returns to company financials; LC/LU and P/C links</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">wrdssec.wciklink_gvkey</span></code></p></td>
+<td><p>CIK, GVKEY, source, description, SEC/link validity dates</p></td>
+<td><p>Historically appropriate SEC identity</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">crsp_m_stock.stocknames_v2</span></code></p></td>
+<td><p>PERMNO, ticker, name interval, security eligibility flags</p></td>
+<td><p>Historical labels and common-equity eligibility</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">comp.company</span></code></p></td>
+<td><p>GVKEY, CIK, company name, country field</p></td>
+<td><p>Company metadata; its current CIK is deliberately not used as the historical link</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">comp.co_hgic</span></code></p></td>
+<td><p>GVKEY, <code class="docutils literal notranslate"><span class="pre">gsector</span></code>, effective start/end</p></td>
+<td><p>Historical GICS sector screening and concentration; no detailed industry/sub-industry pull</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">crsp_m_stock.dsf_v2</span></code></p></td>
+<td><p>Daily close, total/price return, shares, split factors, flags</p></td>
+<td><p>Prices, beta histories, share checks, SPY benchmark, position accounting</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">crsp_m_stock.wrds_dailyindexret_query</span></code></p></td>
+<td><p>Calendar date, <code class="docutils literal notranslate"><span class="pre">vwretd</span></code>, <code class="docutils literal notranslate"><span class="pre">sprtrn</span></code></p></td>
+<td><p>Trading calendar; index columns retained, but active beta and plotted benchmark use SPY</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ff.factors_daily</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">date</span></code>, <code class="docutils literal notranslate"><span class="pre">rf</span></code> only</p></td>
+<td><p>Monthly excess-return beta, daily cash interest and Sharpe; other FF factors were not downloaded here</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">comp_snapshot.wrds_csa_pit</span></code></p></td>
+<td><p>Annual standardized PIT financial records</p></td>
+<td><p>Three annual flow observations plus prior balance sheet / revenue endpoint</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">comp_snapshot.wrds_csq_pit</span></code></p></td>
+<td><p>Quarterly standardized PIT records, including YTD fields</p></td>
+<td><p>Latest balance sheet/shares and current/prior-year YTD revenue bridge</p></td>
+</tr>
+<tr class="row-odd"><td><p>SEC submissions endpoints</p></td>
+<td><p>Accession, form, filing/report/acceptance dates, primary document name, older filing batches</p></td>
+<td><p>Availability, comparable reports and download addresses</p></td>
+</tr>
+<tr class="row-even"><td><p>SEC Companyfacts endpoints</p></td>
+<td><p>Full entity US-GAAP/DEI fact payload, units, contexts, accessions, periods</p></td>
+<td><p>Auditable same-period financial fallbacks/reconciliation</p></td>
+</tr>
+<tr class="row-odd"><td><p>SEC EDGAR Archives</p></td>
+<td><p>Original filing HTML/inline-XBRL documents</p></td>
+<td><p>MD&amp;A text extraction; not a WRDS sentiment feed</p></td>
+</tr>
+<tr class="row-even"><td><p>FRED <code class="docutils literal notranslate"><span class="pre">DGS10</span></code></p></td>
+<td><p>Daily 10-year Treasury yield</p></td>
+<td><p>DCF risk-free rate, using latest observation strictly before decision date</p></td>
+</tr>
+<tr class="row-odd"><td><p>PyPI <code class="docutils literal notranslate"><span class="pre">pysentiment2</span></code> 0.1.1 archive</p></td>
+<td><p>Embedded <code class="docutils literal notranslate"><span class="pre">pysentiment2/static/LM.csv</span></code> only</p></td>
+<td><p>Checksum-pinned dictionary artifact published June 2, 2020; package code is not imported</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The current daily market cache has 447 distinct securities, including SPY.
+The screened financial universe has 444 distinct GVKEYs. Some entities have
+multiple dated identity records across the study; do not interpret universe
+file rows as a distinct-company count.</p>
+</section>
+<section id="market-column-semantics">
+<h2>4. Market column semantics<a class="headerlink" href="#market-column-semantics" title="Link to this heading">#</a></h2>
+<p>The daily CRSP SQL aliases <code class="docutils literal notranslate"><span class="pre">dlycaldt</span> <span class="pre">-&gt;</span> <span class="pre">date</span></code>, <code class="docutils literal notranslate"><span class="pre">dlyprc</span> <span class="pre">-&gt;</span> <span class="pre">prc</span></code>, <code class="docutils literal notranslate"><span class="pre">dlyret</span> <span class="pre">-&gt;</span> <span class="pre">ret</span></code>,
+<code class="docutils literal notranslate"><span class="pre">dlyretx</span> <span class="pre">-&gt;</span> <span class="pre">retx</span></code>, <code class="docutils literal notranslate"><span class="pre">dlycumfacpr</span> <span class="pre">-&gt;</span> <span class="pre">cfacpr</span></code>, and <code class="docutils literal notranslate"><span class="pre">dlycumfacshr</span> <span class="pre">-&gt;</span> <span class="pre">cfacshr</span></code>.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Column</p></th>
+<th class="head"><p>Interpretation in this project</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">prc</span></code></p></td>
+<td><p>Decision close for DCF upside and equity market capitalization; must be positive and an active closing trade</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ret</span></code></p></td>
+<td><p>Daily total return, including distributions; CIZ terminal rows already incorporate terminal return treatment</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">retx</span></code></p></td>
+<td><p>Price-only return used to mark positions; <code class="docutils literal notranslate"><span class="pre">ret-retx</span></code> generates cash distribution accounting</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">shrout</span></code></p></td>
+<td><p>CRSP shares outstanding in thousands, multiplied by 1,000 for comparison with financial shares</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cfacshr</span></code></p></td>
+<td><p>Adjust financial share counts across splits to decision-date units</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cfacpr</span></code>, <code class="docutils literal notranslate"><span class="pre">dlycap</span></code></p></td>
+<td><p>Downloaded for market context/audit; not the active share-adjustment denominator or equity-weight formula</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">dlydelflg</span></code></p></td>
+<td><p>Terminal/delisting flag; terminal rows retained, not discarded</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">dlyprcflg</span></code>, <code class="docutils literal notranslate"><span class="pre">tradingstatusflg</span></code>, <code class="docutils literal notranslate"><span class="pre">conditionaltype</span></code></p></td>
+<td><p>Execution eligibility checks</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">dlyretmissflg</span></code>, <code class="docutils literal notranslate"><span class="pre">dlyretdurflg</span></code></p></td>
+<td><p>Retained vendor flags for audit; missing held returns are not replaced by zero</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>We do not download and add a separate legacy <code class="docutils literal notranslate"><span class="pre">DLRET</span></code> series to these CIZ total
+returns. <code class="docutils literal notranslate"><span class="pre">delists_full.csv.gz</span></code> is a locally selected subset of the price cache.</p>
+</section>
+<section id="financial-field-groups-and-actual-active-model-consumption">
+<h2>5. Financial field groups and actual active-model consumption<a class="headerlink" href="#financial-field-groups-and-actual-active-model-consumption" title="Link to this heading">#</a></h2>
+<p>Financial downloads use INDL / STD / C / D vendor format filters. Units are
+vendor millions for amounts and common shares; snapshots convert to dollars
+and shares. Non-USD required financials fail validation.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Inputs</p></th>
+<th class="head"><p>Annual fields</p></th>
+<th class="head"><p>Quarterly fields</p></th>
+<th class="head"><p>Use</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Version/availability</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">pitdate1</span></code>, <code class="docutils literal notranslate"><span class="pre">pitdate2</span></code>, <code class="docutils literal notranslate"><span class="pre">datadate</span></code>, <code class="docutils literal notranslate"><span class="pre">fyear</span></code>, <code class="docutils literal notranslate"><span class="pre">pdate</span></code>, <code class="docutils literal notranslate"><span class="pre">fdate</span></code>, <code class="docutils literal notranslate"><span class="pre">rd</span></code></p></td>
+<td><p>PIT dates, <code class="docutils literal notranslate"><span class="pre">datadate</span></code>, <code class="docutils literal notranslate"><span class="pre">fyearq</span></code>, <code class="docutils literal notranslate"><span class="pre">fqtr</span></code>, <code class="docutils literal notranslate"><span class="pre">fyr</span></code>, <code class="docutils literal notranslate"><span class="pre">pdateq</span></code>, <code class="docutils literal notranslate"><span class="pre">fdateq</span></code>, <code class="docutils literal notranslate"><span class="pre">rdq</span></code></p></td>
+<td><p>Version selection, publication cutoff and fiscal alignment</p></td>
+</tr>
+<tr class="row-odd"><td><p>Revenue</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">sale</span></code>, <code class="docutils literal notranslate"><span class="pre">revt</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">saleq</span></code>, <code class="docutils literal notranslate"><span class="pre">revtq</span></code>, <code class="docutils literal notranslate"><span class="pre">saley</span></code>, <code class="docutils literal notranslate"><span class="pre">revty</span></code></p></td>
+<td><p>Active annual revenue uses <code class="docutils literal notranslate"><span class="pre">sale</span></code>; TTM bridge uses <code class="docutils literal notranslate"><span class="pre">saley</span></code>; other alternatives retained</p></td>
+</tr>
+<tr class="row-even"><td><p>Operating/cash earnings</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">oiadp</span></code>, <code class="docutils literal notranslate"><span class="pre">ebit</span></code>, <code class="docutils literal notranslate"><span class="pre">ni</span></code>, <code class="docutils literal notranslate"><span class="pre">ib</span></code>, <code class="docutils literal notranslate"><span class="pre">txt</span></code>, <code class="docutils literal notranslate"><span class="pre">oancf</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">oiadpq</span></code>, <code class="docutils literal notranslate"><span class="pre">niq</span></code>, <code class="docutils literal notranslate"><span class="pre">ibq</span></code>, <code class="docutils literal notranslate"><span class="pre">txtq</span></code>, <code class="docutils literal notranslate"><span class="pre">oancfy</span></code></p></td>
+<td><p>Active cash margin uses annual <code class="docutils literal notranslate"><span class="pre">oancf</span></code>; EBIT/NI/tax support older variants and diagnostics</p></td>
+</tr>
+<tr class="row-odd"><td><p>Reinvestment/addbacks</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">capx</span></code>, <code class="docutils literal notranslate"><span class="pre">dp</span></code>, <code class="docutils literal notranslate"><span class="pre">dpc</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">capxy</span></code>, <code class="docutils literal notranslate"><span class="pre">dpq</span></code>, <code class="docutils literal notranslate"><span class="pre">dpy</span></code></p></td>
+<td><p>Active annual capex uses <code class="docutils literal notranslate"><span class="pre">capx</span></code>; archived EBIT-based FCFF uses cash-flow <code class="docutils literal notranslate"><span class="pre">dpc</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Financing cost</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">xint</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">xintq</span></code></p></td>
+<td><p>Annual interest supports cash FCFF and historical cost of debt</p></td>
+</tr>
+<tr class="row-odd"><td><p>Asset/current balances</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">at</span></code>, <code class="docutils literal notranslate"><span class="pre">act</span></code>, <code class="docutils literal notranslate"><span class="pre">lct</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">atq</span></code>, <code class="docutils literal notranslate"><span class="pre">actq</span></code>, <code class="docutils literal notranslate"><span class="pre">lctq</span></code></p></td>
+<td><p>Accrual/NWC diagnostics and upstream baseline completeness</p></td>
+</tr>
+<tr class="row-even"><td><p>Cash/investments</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ch</span></code>, <code class="docutils literal notranslate"><span class="pre">che</span></code>, <code class="docutils literal notranslate"><span class="pre">ivst</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">chq</span></code>, <code class="docutils literal notranslate"><span class="pre">cheq</span></code>, <code class="docutils literal notranslate"><span class="pre">ivstq</span></code></p></td>
+<td><p>SEC cash-and-equivalents preferred, then <code class="docutils literal notranslate"><span class="pre">ch</span></code>; do not silently equate <code class="docutils literal notranslate"><span class="pre">che</span></code> with cash</p></td>
+</tr>
+<tr class="row-odd"><td><p>Borrowings</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dlc</span></code>, <code class="docutils literal notranslate"><span class="pre">dltt</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dlcq</span></code>, <code class="docutils literal notranslate"><span class="pre">dlttq</span></code></p></td>
+<td><p>WACC and EV-to-equity bridge after lease reconciliation</p></td>
+</tr>
+<tr class="row-even"><td><p>Operating leases</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">llc</span></code>, <code class="docutils literal notranslate"><span class="pre">lllt</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">llcq</span></code>, <code class="docutils literal notranslate"><span class="pre">llltq</span></code></p></td>
+<td><p>Remove capitalized operating leases from debt; expenses remain operating</p></td>
+</tr>
+<tr class="row-odd"><td><p>Common shares</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">csho</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cshoq</span></code></p></td>
+<td><p>Latest financial common-share count, then split adjustment and CRSP comparison</p></td>
+</tr>
+<tr class="row-even"><td><p>Other claims</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">pstk</span></code>, <code class="docutils literal notranslate"><span class="pre">mib</span></code>, <code class="docutils literal notranslate"><span class="pre">mibt</span></code>, <code class="docutils literal notranslate"><span class="pre">pstkrv</span></code>, <code class="docutils literal notranslate"><span class="pre">pstkl</span></code>, <code class="docutils literal notranslate"><span class="pre">mibn</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">pstkq</span></code>, <code class="docutils literal notranslate"><span class="pre">mibq</span></code>, <code class="docutils literal notranslate"><span class="pre">mibtq</span></code>, <code class="docutils literal notranslate"><span class="pre">mibnq</span></code></p></td>
+<td><p>Active preferred/noncontrolling bridge primarily uses <code class="docutils literal notranslate"><span class="pre">pstk</span></code> and <code class="docutils literal notranslate"><span class="pre">mibt</span></code>, with SEC fallbacks</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The active model uses:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>annual FCFF = CFO + interest * (1 - 0.21) - capex
+margin = median(latest 3 annual FCFF / revenue)
+starting revenue = last FY revenue + current YTD revenue - prior-year YTD revenue
+initial growth = clipped 3-year annual revenue CAGR
+latest cash/debt/shares + market beta/price/yield -&gt; WACC and equity bridge
+</pre></div>
+</div>
+<p>No analyst consensus forecasts or externally supplied DCF target prices are
+pulled. DCF prices are computed locally. Quarterly cash-flow fields are cached,
+but the active FCFF margin is annual, not a quarterly-TTM FCFF margin. Annual
+EBIT/NWC/D&amp;A fields remain part of upstream completeness checks even though
+only the cash variant feeds the current strategy.</p>
+</section>
+<section id="sec-acquisition-versus-downstream-extraction">
+<h2>6. SEC acquisition versus downstream extraction<a class="headerlink" href="#sec-acquisition-versus-downstream-extraction" title="Link to this heading">#</a></h2>
+<p>Public request templates:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>https://data.sec.gov/submissions/CIK{cik}.json
+https://data.sec.gov/submissions/{older_batch_filename}
+https://data.sec.gov/api/xbrl/companyfacts/CIK{cik}.json
+https://www.sec.gov/Archives/edgar/data/{integer_cik}/{accession_without_dashes}/{primary_document}
+</pre></div>
+</div>
+<p>Companyfacts is downloaded as a full entity payload. Downstream accessions,
+filing/acceptance dates, currencies/units, period lengths and fiscal endpoints
+select admissible facts. The bridge accepts a unique SEC fiscal endpoint within
+seven days of the vendor endpoint. A few reviewed issuer-specific mappings
+identify concept meanings; no hand-entered financial observations replace facts.</p>
+<p>MD&amp;A parsing is local, using original filing documents. Novel sentences are
+compared with the prior-year comparable report; tone is positive-minus-negative
+dictionary tokens divided by all novel-word tokens. At least three comparable
+reports are normally needed to calculate the change in novel-text tone.
+These derived sections and scores are not separate externally purchased data.</p>
+<p>The global cache includes older pilot/review documents as well as those needed
+by the latest portfolio. Its count therefore exceeds the 8,811 sections required
+by the latest financial-eligibility/text preparation pass.</p>
+</section>
+<section id="public-dictionaries-and-interest-rates">
+<h2>7. Public dictionaries and interest rates<a class="headerlink" href="#public-dictionaries-and-interest-rates" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>Active dictionary: June 2020 <code class="docutils literal notranslate"><span class="pre">pysentiment2</span></code> 0.1.1 embedded LM artifact, pinned
+archive and CSV SHA-256. Its upstream LM edition year is not asserted.</p></li>
+<li><p>A separate 1993–2025 LM master dictionary was downloaded for initial access
+checks. It is <strong>not</strong> the active historical backtest dictionary.</p></li>
+<li><p>FRED DGS10 is an annualized percentage yield; divide by 100 for the DCF.</p></li>
+<li><p>WRDS <code class="docutils literal notranslate"><span class="pre">ff.factors_daily.rf</span></code> is read as a decimal daily return in this pipeline;
+it is used for cash and excess returns, not substituted for DGS10 in WACC.</p></li>
+<li><p>No FinBERT/BERT weights, tokenizer or model inference are part of this setup.</p></li>
+</ul>
+</section>
+<section id="diagnostic-only-downloads">
+<h2>8. Diagnostic-only downloads<a class="headerlink" href="#diagnostic-only-downloads" title="Link to this heading">#</a></h2>
+<p>These were acquired to investigate coverage, accounting definitions or access.
+They are not active portfolio features:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">comp_snapshot.wrds_csa_pit_dc</span></code> and <code class="docutils literal notranslate"><span class="pre">wrds_csq_pit_dc</span></code>: selected item-status/data
+codes to examine missingness; not substitutes for financial amounts.</p></li>
+<li><p>Apple annual debt/interest/D&amp;A review: a small additional query supporting
+accounting reconciliation.</p></li>
+<li><p>WRDS library/table/column inventories: subscription and schema metadata, not
+full datasets from every listed library.</p></li>
+<li><p>Markit Americas equity-lending annual tables <code class="docutils literal notranslate"><span class="pre">amereqty2020</span></code>–<code class="docutils literal notranslate"><span class="pre">amereqty2025</span></code>:
+schema, one-row/year read tests and AAPL/MSFT coverage aggregates. Sample
+columns include indicative fees/rebates, availability and utilization.
+<strong>No full universe lending-fee panel was pulled or joined to holdings.</strong>
+The portfolio’s 2% borrowing fee remains an assumption, not a Markit estimate.</p></li>
+<li><p>Older pilot price/universe caches: retained for earlier validation, not the
+source panel used by the current full-universe run.</p></li>
+</ul>
+<p>Local files under <code class="docutils literal notranslate"><span class="pre">prepared/</span></code>, <code class="docutils literal notranslate"><span class="pre">mda_sections/</span></code>, <code class="docutils literal notranslate"><span class="pre">wrds_financials/</span></code>, <code class="docutils literal notranslate"><span class="pre">validation/</span></code>,
+<code class="docutils literal notranslate"><span class="pre">outputs/</span></code> and <code class="docutils literal notranslate"><span class="pre">analytics/results/</span></code> are processed or validation artifacts.
+Their disk size is not an additional volume of raw data downloaded from WRDS.</p>
+</section>
+<section id="cache-census-and-exact-field-query-appendix">
+<h2>10. Cache census and exact field/query appendix<a class="headerlink" href="#cache-census-and-exact-field-query-appendix" title="Link to this heading">#</a></h2>
+<p>The following sections are generated directly from the current cached files
+and their sidecar metadata. Metadata timestamps describe retrieval, not economic
+availability. SQL aliases are preserved exactly. Broad catalogs intentionally
+contain more firms than the eventual screened universe.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Cache</p></th>
+<th class="head text-right"><p>Rows</p></th>
+<th class="head"><p>Distinct key count</p></th>
+<th class="head"><p>Retrieval UTC</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cik_links.csv.gz</span></code></p></td>
+<td class="text-right"><p>88,499</p></td>
+<td><p>gvkey: 37,704, cik: 41,617</p></td>
+<td><p>2026-11-28T20:11:11.773812+00:00</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">companies.csv.gz</span></code></p></td>
+<td class="text-right"><p>58,860</p></td>
+<td><p>gvkey: 58,860, cik: 37,684</p></td>
+<td><p>2026-11-27T19:45:06.760136+00:00</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">compustat_apple_lease_review.csv.gz</span></code></p></td>
+<td class="text-right"><p>25</p></td>
+<td><p>gvkey: 1</p></td>
+<td><p>2026-11-28T22:48:22.596680+00:00</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">compustat_pit_annual_codes_full.csv.gz</span></code></p></td>
+<td class="text-right"><p>6,535</p></td>
+<td><p>gvkey: 444</p></td>
+<td><p>2026-11-28T22:16:58.798628+00:00</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">compustat_pit_annual_full.csv.gz</span></code></p></td>
+<td class="text-right"><p>11,984</p></td>
+<td><p>gvkey: 444</p></td>
+<td><p>2026-11-28T22:50:12.394329+00:00</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">compustat_pit_quarterly_codes_full.csv.gz</span></code></p></td>
+<td class="text-right"><p>27,648</p></td>
+<td><p>gvkey: 444</p></td>
+<td><p>2026-11-28T22:17:00.695555+00:00</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">compustat_pit_quarterly_full.csv.gz</span></code></p></td>
+<td class="text-right"><p>38,344</p></td>
+<td><p>gvkey: 444</p></td>
+<td><p>2026-11-28T22:50:27.643208+00:00</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">delists_full.csv.gz</span></code></p></td>
+<td class="text-right"><p>27</p></td>
+<td><p>permno: 27</p></td>
+<td><p>2026-11-28T20:11:45.520166+00:00</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">delists_pilot.csv.gz</span></code></p></td>
+<td class="text-right"><p>3</p></td>
+<td><p>permno: 3</p></td>
+<td><p>2026-11-27T19:30:46.953047+00:00</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">index.csv.gz</span></code></p></td>
+<td class="text-right"><p>2,514</p></td>
+<td><p>—</p></td>
+<td><p>2026-11-27T19:45:07.448204+00:00</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">links.csv.gz</span></code></p></td>
+<td class="text-right"><p>8,785</p></td>
+<td><p>permno: 8,556, gvkey: 8,531</p></td>
+<td><p>2026-11-27T19:45:06.031309+00:00</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">membership.csv.gz</span></code></p></td>
+<td class="text-right"><p>596</p></td>
+<td><p>permno: 596</p></td>
+<td><p>2026-11-27T19:45:05.616371+00:00</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">names.csv.gz</span></code></p></td>
+<td class="text-right"><p>21,026</p></td>
+<td><p>permno: 14,093</p></td>
+<td><p>2026-11-27T19:50:30.877382+00:00</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">prices_full.csv.gz</span></code></p></td>
+<td class="text-right"><p>1,060,516</p></td>
+<td><p>permno: 447</p></td>
+<td><p>2026-11-28T20:11:45.432826+00:00</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">prices_pilot.csv.gz</span></code></p></td>
+<td class="text-right"><p>123,564</p></td>
+<td><p>permno: 51</p></td>
+<td><p>2026-11-27T19:30:46.945967+00:00</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">rf.csv.gz</span></code></p></td>
+<td class="text-right"><p>2,514</p></td>
+<td><p>—</p></td>
+<td><p>2026-11-27T19:45:07.510166+00:00</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sectors.csv.gz</span></code></p></td>
+<td class="text-right"><p>16,635</p></td>
+<td><p>gvkey: 14,917</p></td>
+<td><p>2026-11-27T19:45:06.968320+00:00</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">universe_full.csv.gz</span></code></p></td>
+<td class="text-right"><p>448</p></td>
+<td><p>permno: 446, gvkey: 444, cik: 446</p></td>
+<td><p>2026-11-28T20:19:27.044630+00:00</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">universe_pilot.csv.gz</span></code></p></td>
+<td class="text-right"><p>50</p></td>
+<td><p>permno: 50, gvkey: 50, cik: 50</p></td>
+<td><p>2026-11-27T19:50:30.991874+00:00</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<section id="sec-cache-census">
+<h3>SEC cache census<a class="headerlink" href="#sec-cache-census" title="Link to this heading">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Response type</p></th>
+<th class="head text-right"><p>Cached responses</p></th>
+<th class="head text-right"><p>Bytes</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Submissions JSON (current and historical batches)</p></td>
+<td class="text-right"><p>715</p></td>
+<td class="text-right"><p>137,485,894</p></td>
+</tr>
+<tr class="row-odd"><td><p>Companyfacts JSON</p></td>
+<td class="text-right"><p>449</p></td>
+<td class="text-right"><p>1,666,077,230</p></td>
+</tr>
+<tr class="row-even"><td><p>Primary filing documents</p></td>
+<td class="text-right"><p>9,336</p></td>
+<td class="text-right"><p>28,570,082,702</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Counts include the broader project cache, not just the final selected portfolio.</p>
+</section>
+</section>
+</section>
+<div class="section ablog__blog_comments">
+</div>
+</article>
+<footer class="prev-next-footer d-print-none">
+<div class="prev-next-area">
+<a class="left-prev" href="gallery.html" title="previous page">
+<i class="fa-solid fa-angle-left"></i>
+<div class="prev-next-info">
+<p class="prev-next-subtitle">previous</p>
+<p class="prev-next-title">Chart gallery</p>
+</div>
+</a>
+<a class="right-next" href="procedure.html" title="next page">
+<div class="prev-next-info">
+<p class="prev-next-subtitle">next</p>
+<p class="prev-next-title">Full procedure</p>
+</div>
+<i class="fa-solid fa-angle-right"></i>
+</a>
+</div>
+</footer>
+</div>
+<dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+<div class="bd-sidebar-secondary bd-toc" id="pst-secondary-sidebar"><div class="sidebar-secondary-items sidebar-secondary__inner">
+<div class="sidebar-secondary-item">
+<div class="page-toc tocsection onthispage">
+<i class="fa-solid fa-list"></i> Contents
+  </div>
+<nav class="bd-toc-nav page-toc">
+<ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#scope-and-clocks">2. Scope and clocks</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#core-raw-sources-and-their-uses">3. Core raw sources and their uses</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#market-column-semantics">4. Market column semantics</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#financial-field-groups-and-actual-active-model-consumption">5. Financial field groups and actual active-model consumption</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#sec-acquisition-versus-downstream-extraction">6. SEC acquisition versus downstream extraction</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#public-dictionaries-and-interest-rates">7. Public dictionaries and interest rates</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#diagnostic-only-downloads">8. Diagnostic-only downloads</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#cache-census-and-exact-field-query-appendix">10. Cache census and exact field/query appendix</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#sec-cache-census">SEC cache census</a></li>
+</ul>
+</li>
+</ul>
+</nav></div>
+</div></div>
+</div>
+<footer class="bd-footer-content">
+<div class="bd-footer-content__inner container">
+<div class="footer-item">
+<p class="component-author">
+By B8163 Group 2
+</p>
+</div>
+<div class="footer-item">
+<p class="copyright">
+    
+      © Copyright 2026, B8163 Group 2.
+      <br/>
+</p>
+</div>
+<div class="footer-item">
+</div>
+<div class="footer-item">
+</div>
+</div>
+</footer>
+</main>
+</div>
+</div>
+<!-- Scripts loaded after <body> so the DOM is not blocked -->
+<script defer="" src="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
+<script defer="" src="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+<footer class="bd-footer">
+</footer>
+</body>
+</html>

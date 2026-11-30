@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+
+<html data-content_root="./" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Strategy — Signals to Portfolio</title>
+<script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+<!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+<noscript>
+<style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+</noscript>
+<!-- Loaded before other Sphinx assets -->
+<link href="_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet"/>
+<link href="_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet"/>
+<link href="_static/pygments.css?v=03e43079" rel="stylesheet" type="text/css"/>
+<link href="_static/styles/sphinx-book-theme.css?v=a3416100" rel="stylesheet" type="text/css"/>
+<link href="_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" rel="stylesheet" type="text/css"/>
+<link href="_static/copybutton.css?v=76b2166b" rel="stylesheet" type="text/css"/>
+<link href="_static/sphinx-design.min.css?v=6a604523" rel="stylesheet" type="text/css"/>
+<link href="_static/custom.css?v=1e83680c" rel="stylesheet" type="text/css"/>
+
+<!-- So that users can add custom icons -->
+<script defer="" src="_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+<!-- Pre-loaded scripts that we'll load fully later -->
+<link as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" rel="preload"/>
+<link as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" rel="preload"/>
+<script src="_static/documentation_options.js?v=b9472d72"></script>
+<script src="_static/doctools.js?v=fd6eb6e6"></script>
+<script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+<script src="_static/clipboard.min.js?v=a7894cd8"></script>
+<script src="_static/copybutton.js?v=f281be69"></script>
+<script src="_static/scripts/sphinx-book-theme.js?v=887ef09a"></script>
+<script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
+<script>DOCUMENTATION_OPTIONS.pagename = 'strategy';</script>
+<script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+
+<script src="_static/chartbook-freshness.js?v=8268199e"></script>
+<link href="_static/favicon.ico" rel="icon"/>
+<link href="genindex.html" rel="index" title="Index"/>
+<link href="search.html" rel="search" title="Search"/>
+<link href="backtest.html" rel="next" title="Backtest"/>
+<link href="dcf.html" rel="prev" title="DCF"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<meta content="en" name="docsearch:language"/>
+<meta content="" name="docsearch:version"/>
+<script src="_static/searchtools.js"></script>
+<script src="_static/language_data.js"></script>
+<script src="searchindex.js"></script>
+<script defer="" src="_static/book.js"></script><meta content="B8163 webbook: data preparation, dictionary tone, modular DCF, strategy, backtest and analytics." name="description"/></head>
+<body data-default-mode="">
+<div class="skip-link d-print-none" id="pst-skip-link"><a href="#main-content">Skip to main content</a></div>
+<div id="pst-scroll-pixel-helper"></div>
+<button class="btn rounded-pill" id="pst-back-to-top" type="button">
+<i class="fa-solid fa-arrow-up"></i>Back to top</button>
+<dialog id="pst-search-dialog">
+<form action="search.html" class="bd-search d-flex align-items-center" method="get">
+<i class="fa-solid fa-magnifying-glass"></i>
+<input aria-label="Search this book..." autocapitalize="off" autocomplete="off" autocorrect="off" class="form-control" name="q" placeholder="Search this book..." spellcheck="false" type="search"/>
+<span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+</dialog>
+<div class="pst-async-banner-revealer d-none">
+<aside aria-label="Version warning" class="d-none d-print-none" id="bd-header-version-warning"></aside>
+</div>
+<header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none" id="pst-header">
+</header>
+<div class="bd-container">
+<div class="bd-container__inner bd-page-width">
+<dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+<div class="bd-sidebar-primary bd-sidebar" id="pst-primary-sidebar">
+<div class="sidebar-header-items sidebar-primary__section">
+</div>
+<div class="sidebar-primary-items__start sidebar-primary__section">
+<div class="sidebar-primary-item">
+<a class="navbar-brand logo" href="index.html"><span class="book-brand">B8163 / Research</span></a></div>
+<div class="sidebar-primary-item">
+<button aria-label="Search" class="btn search-button-field search-button__button pst-js-only" data-bs-placement="bottom" data-bs-toggle="tooltip" title="Search" type="button">
+<i class="fa-solid fa-magnifying-glass"></i>
+<span class="search-button__default-text">Search</span>
+<span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+<div class="sidebar-primary-item"><nav aria-label="Main" class="bd-links bd-docs-nav">
+<div class="bd-toc-item navbar-nav active">
+<ul class="nav bd-sidenav bd-sidenav__home-link">
+<li class="toctree-l1">
+<a class="reference internal" href="index.html">
+                    Signals to Portfolio
+                </a>
+</li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Research chapters</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="data_preparation.html">Data preparation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="tone.html">Tone</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dcf.html">DCF</a></li>
+<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">Strategy</a></li>
+<li class="toctree-l1"><a class="reference internal" href="backtest.html">Backtest</a></li>
+<li class="toctree-l1"><a class="reference internal" href="analytics.html">Analytics</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Evidence and implementation</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="gallery.html">Chart gallery</a></li>
+<li class="toctree-l1"><a class="reference internal" href="source_inventory.html">Data inventory</a></li>
+<li class="toctree-l1"><a class="reference internal" href="procedure.html">Full procedure</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reproduce.html">Reproduce and publish</a></li>
+<li class="toctree-l1"><a class="reference internal" href="dcf_interface.html">DCF price interface</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Pipeline Charts 📈</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="cb/charts.html">Chart List</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Pipeline Dataframes 📊</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/lauristt--b8163_webbook/figure_index.html">Published figure index</a></li>
+</ul>
+</div>
+</nav></div>
+<div class="sidebar-primary-item">
+
+</div>
+<div class="sidebar-primary-item">
+
+</div>
+</div>
+<div class="sidebar-primary-items__end sidebar-primary__section">
+<div class="sidebar-primary-item">
+<div class="flat" data-ea-manual="true" data-ea-publisher="readthedocs" data-ea-type="readthedocs-sidebar" id="ethical-ad-placement">
+</div></div>
+</div>
+</div>
+<main class="bd-main" id="main-content" role="main">
+<div class="sbt-scroll-pixel-helper"></div>
+<div class="bd-content">
+<div class="bd-article-container">
+<div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+<div class="header-article-items__start">
+<div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" data-bs-placement="bottom" data-bs-toggle="tooltip" title="Toggle primary sidebar">
+<span class="fa-solid fa-bars"></span>
+</button></div>
+</div>
+<div class="header-article-items__end">
+<div class="header-article-item">
+<div class="article-header-buttons">
+<div class="dropdown dropdown-download-buttons">
+<button aria-expanded="false" aria-label="Download this page" class="btn dropdown-toggle" data-bs-toggle="dropdown" type="button">
+<i class="fas fa-download"></i>
+</button>
+<ul class="dropdown-menu">
+<li><a class="btn btn-sm btn-download-source-button dropdown-item" data-bs-placement="left" data-bs-toggle="tooltip" href="_sources/strategy.md" target="_blank" title="Download source file">
+<span class="btn__icon-container">
+<i class="fas fa-file"></i>
+</span>
+<span class="btn__text-container">.md</span>
+</a>
+</li>
+<li>
+<button class="btn btn-sm btn-download-pdf-button dropdown-item" data-bs-placement="left" data-bs-toggle="tooltip" onclick="window.print()" title="Print to PDF">
+<span class="btn__icon-container">
+<i class="fas fa-file-pdf"></i>
+</span>
+<span class="btn__text-container">.pdf</span>
+</button>
+</li>
+</ul>
+</div>
+<button class="btn btn-sm btn-fullscreen-button" data-bs-placement="bottom" data-bs-toggle="tooltip" onclick="toggleFullScreen()" title="Fullscreen mode">
+<span class="btn__icon-container">
+<i class="fas fa-expand"></i>
+</span>
+</button>
+<div class="theme-switch-container dropdown pst-js-only" data-bs-placement="bottom" data-bs-toggle="tooltip" title="Color mode">
+<button aria-label="Color mode" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" data-bs-toggle="dropdown" type="button">
+<i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+<i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+<i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+</button>
+<ul class="dropdown-menu dropdown-menu-end">
+<li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto" type="button"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+<li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light" type="button"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+<li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark" type="button"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+</ul>
+</div>
+<button aria-label="Search" class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" data-bs-placement="bottom" data-bs-toggle="tooltip" title="Search" type="button">
+<i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm" data-bs-placement="bottom" data-bs-toggle="tooltip" title="Toggle secondary sidebar">
+<span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+</div>
+</div>
+</div>
+<div class="onlyprint" id="jb-print-docs-body">
+<h1>Strategy</h1>
+<!-- Table of contents -->
+<div id="print-main-content">
+<div id="jb-print-toc">
+<div>
+<h2> Contents </h2>
+</div>
+<nav aria-label="Page">
+<ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-joint-rubric">The joint rubric</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#why-75-25-does-not-determine-the-number-of-stocks">Why 75/25 does not determine the number of stocks</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#what-the-saved-signals-selected">What the saved signals selected</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#formation-and-execution">Formation and execution</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#active-versus-archived-experiments">Active versus archived experiments</a></li>
+</ul>
+</nav>
+</div>
+</div>
+</div>
+<div id="searchbox"></div>
+<article class="bd-article">
+<section class="tex2jax_ignore mathjax_ignore" id="strategy">
+<h1>Strategy<a class="headerlink" href="#strategy" title="Link to this heading">#</a></h1>
+<p class="chapter-deck">Two independent thresholds decide direction. Capital budgets decide size.</p>
+<section id="the-joint-rubric">
+<h2>The joint rubric<a class="headerlink" href="#the-joint-rubric" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Tone change</p></th>
+<th class="head"><p>DCF upside</p></th>
+<th class="head"><p>Decision</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Greater than +0.001</p></td>
+<td><p>Greater than +15%</p></td>
+<td><p>Long</p></td>
+</tr>
+<tr class="row-odd"><td><p>Less than −0.001</p></td>
+<td><p>Less than −15%</p></td>
+<td><p>Short</p></td>
+</tr>
+<tr class="row-even"><td><p>Anything else</p></td>
+<td><p>Anything else</p></td>
+<td><p>No position</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Both signals must be finite, the observed market price must be positive and
+the estimated DCF price must be positive. A negative modeled equity value is
+not automatically a short. The inequalities are strict: values exactly on the
+boundary do not qualify.</p>
+</section>
+<section id="why-75-25-does-not-determine-the-number-of-stocks">
+<h2>Why 75/25 does not determine the number of stocks<a class="headerlink" href="#why-75-25-does-not-determine-the-number-of-stocks" title="Link to this heading">#</a></h2>
+<p>Every qualifying name is selected; there is no top-ten cutoff or sector cap.
+With L qualifying longs and S qualifying shorts:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>weight of each long  = +0.75 / L
+weight of each short = −0.25 / S
+</pre></div>
+</div>
+<p>The counts emerge from the data. With 30 longs and 50 shorts, each long gets
++2.5% of NAV and each short −0.5%. This is an illustrative allocation, not a
+specific saved month. A side without qualifying names leaves its budget as cash;
+the strategy never loosens a threshold to fill a quota.</p>
+<p>Long and short budgets, tone/DCF thresholds, borrowing assumptions and costs
+are editable under <code class="docutils literal notranslate"><span class="pre">[joint_portfolio]</span></code> in <code class="docutils literal notranslate"><span class="pre">config/project.toml</span></code>. At a fully
+invested 75/25 formation, gross target exposure is 100% and net exposure 50%.</p>
+</section>
+<section id="what-the-saved-signals-selected">
+<h2>What the saved signals selected<a class="headerlink" href="#what-the-saved-signals-selected" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Stage after valid valuation</p></th>
+<th class="head text-right"><p>Company-months</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Numerically valid DCF</p></td>
+<td class="text-right"><p>15,455</p></td>
+</tr>
+<tr class="row-odd"><td><p>Excluded for nonpositive cash-DCF price</p></td>
+<td class="text-right"><p>1,633</p></td>
+</tr>
+<tr class="row-even"><td><p>Positive price but no joint signal</p></td>
+<td class="text-right"><p>9,149</p></td>
+</tr>
+<tr class="row-odd"><td><p>Long signals</p></td>
+<td class="text-right"><p>2,296</p></td>
+</tr>
+<tr class="row-even"><td><p>Short signals</p></td>
+<td class="text-right"><p>2,377</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Across 60 formations, long counts range from 20–76 and short counts from 5–76.
+There are 208 distinct long issuers and 231 distinct short issuers; the sets can
+overlap across time. The 4,673 selected company-months become holding-period
+records in the analytics.</p>
+<p><img alt="Monthly long and short selection counts" src="_images/selection_counts.png"/></p>
+</section>
+<section id="formation-and-execution">
+<h2>Formation and execution<a class="headerlink" href="#formation-and-execution" title="Link to this heading">#</a></h2>
+<p>Use information eligible at the last trading session of the month. Execute
+orders at the <strong>next trading session’s close</strong>. The first formation is December
+31, 2020, with execution January 4, 2021. The last formation is November 28,
+2025, with execution December 1, 2025. Existing positions earn execution-day
+returns before rebalancing; new positions start earning returns afterward.</p>
+<p><img alt="Daily gross and net exposure" src="_images/exposures.png"/></p>
+<p>Exposure drifts between rebalances. Cash includes short-sale proceeds; a 50%
+accounting cash balance in a 75/25 book is not 50% freely investable cash.</p>
+</section>
+<section id="active-versus-archived-experiments">
+<h2>Active versus archived experiments<a class="headerlink" href="#active-versus-archived-experiments" title="Link to this heading">#</a></h2>
+<p>The old <code class="docutils literal notranslate"><span class="pre">[research]</span></code> configuration retains four valuation variants, a top-ten
+rule and a tone-to-growth mapping for historical reproducibility. They are not
+the active joint portfolio’s selection rules. The current default entrypoint
+uses <code class="docutils literal notranslate"><span class="pre">[joint_portfolio]</span></code> and the independent cash-price contract.</p>
+<p>Source: <a class="reference external" href="https://github.com/Lauristt/B8163_final_project/blob/main/research/signals.py"><code class="docutils literal notranslate"><span class="pre">research/signals.py</span></code></a>
+and <a class="reference external" href="https://github.com/Lauristt/B8163_final_project/blob/main/research/joint.py"><code class="docutils literal notranslate"><span class="pre">joint.py</span></code></a>.
+<a class="reference internal" href="backtest.html"><span class="std std-doc">Continue to backtest</span></a>.</p>
+</section>
+</section>
+<div class="section ablog__blog_comments">
+</div>
+</article>
+<footer class="prev-next-footer d-print-none">
+<div class="prev-next-area">
+<a class="left-prev" href="dcf.html" title="previous page">
+<i class="fa-solid fa-angle-left"></i>
+<div class="prev-next-info">
+<p class="prev-next-subtitle">previous</p>
+<p class="prev-next-title">DCF</p>
+</div>
+</a>
+<a class="right-next" href="backtest.html" title="next page">
+<div class="prev-next-info">
+<p class="prev-next-subtitle">next</p>
+<p class="prev-next-title">Backtest</p>
+</div>
+<i class="fa-solid fa-angle-right"></i>
+</a>
+</div>
+</footer>
+</div>
+<dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+<div class="bd-sidebar-secondary bd-toc" id="pst-secondary-sidebar"><div class="sidebar-secondary-items sidebar-secondary__inner">
+<div class="sidebar-secondary-item">
+<div class="page-toc tocsection onthispage">
+<i class="fa-solid fa-list"></i> Contents
+  </div>
+<nav class="bd-toc-nav page-toc">
+<ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-joint-rubric">The joint rubric</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#why-75-25-does-not-determine-the-number-of-stocks">Why 75/25 does not determine the number of stocks</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#what-the-saved-signals-selected">What the saved signals selected</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#formation-and-execution">Formation and execution</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#active-versus-archived-experiments">Active versus archived experiments</a></li>
+</ul>
+</nav></div>
+</div></div>
+</div>
+<footer class="bd-footer-content">
+<div class="bd-footer-content__inner container">
+<div class="footer-item">
+<p class="component-author">
+By B8163 Group 2
+</p>
+</div>
+<div class="footer-item">
+<p class="copyright">
+    
+      © Copyright 2026, B8163 Group 2.
+      <br/>
+</p>
+</div>
+<div class="footer-item">
+</div>
+<div class="footer-item">
+</div>
+</div>
+</footer>
+</main>
+</div>
+</div>
+<!-- Scripts loaded after <body> so the DOM is not blocked -->
+<script defer="" src="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
+<script defer="" src="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+<footer class="bd-footer">
+</footer>
+</body>
+</html>
