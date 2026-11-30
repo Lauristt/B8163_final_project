@@ -214,3 +214,11 @@ python -m flake8 project.py dcf research tests
 `requirements.in` lists direct runtime dependencies. `requirements.txt` locks
 the dependency resolution for Python 3.11 across supported platforms. Change
 the lock deliberately when upgrading packages.
+
+## Shared figures and acquisition delivery
+
+The [latest tracked plots](reports/latest/README.md) include PNG/SVG exports
+and all monthly loss charts. The [acquisition source](acquisition/README.md)
+imports shared adapters; [local_data_pull.zip](local_data_pull.zip) is its
+standalone delivery with a `python project.py` entrypoint. Rebuild the ZIP
+with `python -m acquisition.build_package`. Raw data archives remain local.

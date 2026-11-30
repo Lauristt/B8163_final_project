@@ -1,0 +1,4 @@
+# Matplotlib path strings contain intentional line-end spaces.
+reports/latest/**/*.svg -whitespace
+reports/latest/** linguist-generated=true
+acquisition/sec_requests.json linguist-generated=true

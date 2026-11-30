@@ -1,0 +1,11 @@
+{
+  "compustat_apple_lease_review": {
+    "query": "SELECT pitdate1,pitdate2,gvkey,datadate,dlc,dltt,dclo,dd1,xint,ebit,oiadp,dp FROM comp_snapshot.wrds_csa_pit WHERE gvkey='001690' AND datadate >= '2020-01-01' AND indfmt='INDL' AND datafmt='STD' AND consol='C' AND popsrc='D'"
+  },
+  "compustat_pit_annual_codes_full": {
+    "query": "SELECT pitdate1,pitdate2,gvkey,datadate,fyear, xint, ch, act, lct, dlc, dltt FROM comp_snapshot.wrds_csa_pit_dc WHERE gvkey IN %(gvkeys)s AND datadate BETWEEN '2016-01-01' AND '2025-12-31' AND pitdate1 <= '2025-12-31' AND pitdate2 >= '2020-12-31' AND indfmt='INDL' AND datafmt='STD' AND consol='C' AND popsrc='D'"
+  },
+  "compustat_pit_quarterly_codes_full": {
+    "query": "SELECT pitdate1,pitdate2,gvkey,datadate,fyearq, fqtr, chq, dlcq, dlttq FROM comp_snapshot.wrds_csq_pit_dc WHERE gvkey IN %(gvkeys)s AND datadate BETWEEN '2016-01-01' AND '2025-12-31' AND pitdate1 <= '2025-12-31' AND pitdate2 >= '2020-12-31' AND indfmt='INDL' AND datafmt='STD' AND consol='C' AND popsrc='D'"
+  }
+}
