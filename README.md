@@ -10,13 +10,13 @@ The active portfolio uses **independent dictionary tone and cash-DCF signals**:
 long when both exceed positive thresholds; short when both fall below negative
 thresholds. The configurable capital allocation is currently **75% long / 25%
 short**, equal weighted within each side, with **no tone adjustment to growth**.
-See [portfolio rules, settings, commands and results](docs/JOINT_SIGNAL_PORTFOLIO.md).
+See [portfolio rules, settings, commands and results](references/JOINT_SIGNAL_PORTFOLIO.md).
 The older FinBERT draft is superseded. The earlier four-variant experiment
 (including tone-dependent growth) remains documented in the
-[archived research methods](docs/RESEARCH_METHODS.md).
-See [verified access results](docs/DATA_ACCESS.md) for the setup checks.
-The [implementation history](docs/IMPLEMENTATION_STATUS.md) preserves the
-earlier SEC runs. The [WRDS rebuild](docs/WRDS_REBUILD.md) documents the current
+[archived research methods](references/RESEARCH_METHODS.md).
+See [verified access results](references/DATA_ACCESS.md) for the setup checks.
+The [implementation history](references/IMPLEMENTATION_STATUS.md) preserves the
+earlier SEC runs. The [WRDS rebuild](references/WRDS_REBUILD.md) documents the current
 point-in-time financial bridge, accounting reconciliation and short-selling
 research recommendation.
 
@@ -59,7 +59,7 @@ entitlements, network access and disk space for filings. It does not ship data.
 
 The source run and optional replacement price file are configured in
 `config/project.toml`, under `[workflow]`. See the
-[DCF provider and price contract](docs/DCF_INTERFACE.md) to replace the valuation
+[DCF provider and price contract](references/DCF_INTERFACE.md) to replace the valuation
 model without editing selection, accounting or analytics.
 
 ## Run the DCF baseline
@@ -103,7 +103,7 @@ grid; `--grid lecture_solution` follows the code on slide 60. Run
 `python project.py dcf --help` for overrides and CAPM dates.
 
 These are current snapshot valuations, not historical filing-date valuations.
-See [DCF sufficiency and validation](docs/DCF_BASELINE.md) for the preserved
+See [DCF sufficiency and validation](references/DCF_BASELINE.md) for the preserved
 formulas, intentional corrections, remaining research work and test evidence.
 
 ## Run the historical research pipeline
@@ -203,7 +203,7 @@ not complete research-sample coverage or point-in-time correctness.
 - `research/`: dated market data, SEC acquisition, sentence comparisons,
   historical financial inputs, DCF extensions, backtests and figures.
 - `official_guidance/dcf_example/`: original, unchanged lecture 10 notebook and slides.
-- `docs/ENGINEERING.md`: engineering scope and data contracts.
+- `references/ENGINEERING.md`: engineering scope and data contracts.
 - `data/`, `outputs/`, `.venv/`, `.env`: local only, ignored by Git.
 
 Do not commit WRDS extracts, downloaded dictionaries, filings, credentials,
@@ -235,9 +235,9 @@ with `python -m acquisition.build_package`. Raw data archives remain local.
 
 ## Research webbook
 
-The [ChartBook website](webpage/index.html) explains data preparation, tone,
+The [ChartBook website](docs/index.html) explains data preparation, tone,
 DCF, strategy, backtesting and analytics, with the existing figures and full
-method appendices. Its static publish directory is **`webpage/`**; it has not
+method appendices. Its static publish directory is **`docs/`**; it has not
 been deployed. [Build and publishing instructions](webbook/README.md).
 
 ```sh

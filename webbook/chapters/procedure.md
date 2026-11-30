@@ -6,7 +6,7 @@ this page retains the detailed operational and accounting conventions.
 
 ## Portfolio rules and timing
 
-[Canonical source](https://github.com/Lauristt/B8163_final_project/blob/main/docs/JOINT_SIGNAL_PORTFOLIO.md)
+[Canonical source](https://github.com/Lauristt/B8163_final_project/blob/main/references/JOINT_SIGNAL_PORTFOLIO.md)
 
 
 The active course strategy uses two separate signals, with no tone adjustment

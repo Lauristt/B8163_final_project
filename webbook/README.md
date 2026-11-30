@@ -1,6 +1,6 @@
 # Research webbook
 
-ChartBook 0.5.1 builds this documentation into the repository's `/webpage`
+ChartBook 0.5.1 builds this documentation into the repository's `/docs`
 folder. The environment is intentionally separate from the research/acquisition
 lockfile, so website tooling does not change the data-pull package.
 
@@ -9,13 +9,14 @@ From the repository root:
 ```sh
 uv sync --project webbook --locked
 uv run --project webbook python webbook/build.py
-python -m http.server 8000 --directory webpage
+python -m http.server 8000 --directory docs
 ```
 
-Visit `http://localhost:8000`. Deploy the **contents of `webpage/`** with your
+Visit `http://localhost:8000`. Deploy the **contents of `docs/`** with your
 static host, retaining `.nojekyll` and all underscore-prefixed asset folders.
-No hosting is activated by the build. GitHub Pages needs an artifact workflow
-or a Pages branch to serve an arbitrary `/webpage` output folder.
+No hosting is activated by the build. For GitHub Pages, select **Deploy from
+a branch**, branch **main**, folder **/docs** under Settings → Pages.
+The original method documents now live under `../references/`.
 
 ## Editing and evidence
 
@@ -26,7 +27,7 @@ or a Pages branch to serve an arbitrary `/webpage` output folder.
   renders HTML, adds the reviewed local assets and checks relative links.
 - `../reports/latest`: canonical tracked figures; all 139 figure files are
   copied byte-for-byte. The gallery offers all 60 monthly loss charts.
-- `../webpage/webbook_manifest.json`: published figure checksums and build checks.
+- `../docs/webbook_manifest.json`: published figure checksums and build checks.
 
 `source_inventory.md` adapts the local November 29 inventory for publication.
 `procedure.md` combines the current portfolio and analytics method documents;

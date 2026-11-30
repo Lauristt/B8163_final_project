@@ -8,7 +8,7 @@ from pathlib import Path
 from bs4 import BeautifulSoup
 
 ROOT = Path(__file__).resolve().parents[1]
-SITE = ROOT / "webpage"
+SITE = ROOT / "docs"
 
 
 def test_static_pages_and_complete_asset_manifest():

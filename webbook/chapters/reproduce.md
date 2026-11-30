@@ -8,7 +8,7 @@ research runtime. From the repository root:
 ```sh
 uv sync --project webbook --locked
 uv run --project webbook python webbook/build.py
-python -m http.server 8000 --directory webpage
+python -m http.server 8000 --directory docs
 ```
 
 Open `http://localhost:8000`. The build reads tracked chapters, method documents
@@ -17,21 +17,23 @@ and published figures. It does not download data or connect to WRDS. ChartBook
 the local theme and verifies relative links and image references.
 
 Editable sources live under `webbook/`. Ready-to-serve HTML, images, styles and
-search assets live under **`webpage/`**. The generated `.nojekyll` file preserves
+search assets live under **`docs/`**. The generated `.nojekyll` file preserves
 underscore-prefixed Sphinx asset directories on GitHub Pages. Keep the entire
 folder together; links work under a repository subpath as well as a domain root.
 
 ## Publish the static output
 
-Use **`webpage` as the publish/output directory** on a static host, or upload its
+Use **`docs` as the publish/output directory** on a static host, or upload its
 contents as the site artifact. No backend, credentials or build-time WRDS access
 is needed. This repository update does not activate hosting.
 
-GitHub Pages' branch-based settings offer the repository root or `/docs`, not
-an arbitrary `/webpage` folder. To publish this directory there, deploy `webpage`
-as a Pages Actions artifact, or copy its contents to a dedicated Pages branch.
-The current OAuth connection previously lacked workflow permission; no Actions
-workflow is activated by this build.
+For GitHub Pages, open the repository's **Settings → Pages**, choose
+**Deploy from a branch**, then select **main** and **/docs**, and save.
+The existing `.nojekyll` preserves ChartBook's underscore-prefixed assets.
+No custom Actions workflow is required for this branch-based setup.
+
+The original repository method documents have moved to **`references/`**;
+`docs/` contains only the generated website. Hosting remains for you to activate.
 
 ## Run the research pipeline
 

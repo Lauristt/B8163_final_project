@@ -207,4 +207,3 @@ contain more firms than the eventual screened universe.
 | Primary filing documents | 9,336 | 28,570,082,702 |
 
 Counts include the broader project cache, not just the final selected portfolio.
-

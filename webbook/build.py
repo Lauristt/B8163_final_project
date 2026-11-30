@@ -15,7 +15,7 @@ from bs4 import BeautifulSoup
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-OUTPUT = ROOT / "webpage"
+OUTPUT = ROOT / "docs"
 CHARTS = [
     (
         "comparison",
@@ -278,7 +278,7 @@ def build():
     """Build from public tracked inputs, never from licensed raw datasets.
 
     >>> OUTPUT.name, ROOT == HERE.parent
-    ('webpage', True)
+    ('docs', True)
     """
     figures = ROOT / "reports/latest"
     hashes = verify_figures(figures)
